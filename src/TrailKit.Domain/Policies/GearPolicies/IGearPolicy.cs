@@ -9,11 +9,14 @@ namespace TrailKit.Domain.Policies.GearPolicies;
 public interface IGearPolicy
 {
     /// <summary>The target profit margin % (as a decimal) for the type of gear.</summary>
-    decimal TargetProfitMarginPercentage { get; }
+    decimal TargetProfitMargin { get; }
     
     /// <summary>The deposit amount in Canadian dollars for the type of gear.</summary>
     decimal DepositAmount  { get; }
     
     /// <summary>The number of times a gear item can be used until it requires maintenance.</summary>
     int MaintenanceThreshold { get; }
+    
+    /// <summary>The estimated annual maintenance costs in Canadian dollars for the type of gear.</summary>
+    decimal EstimatedAnnualMaintenanceCosts { get; }
 }

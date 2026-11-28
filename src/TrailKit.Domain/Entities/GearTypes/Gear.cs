@@ -28,6 +28,9 @@ public abstract class Gear
 
     /// <summary>The expected lifespan of the gear item in years (for internal use).</summary>
     private int _lifespan;
+
+    /// <summary>The daily rental rate of the gear item in Canadian dollars.</summary>
+    private decimal _dailyRate;
     
     /// <summary>The current status of the gear item. Defaults to "Available" when added to the catalog.</summary>
     private GearStatus _status;
@@ -54,6 +57,9 @@ public abstract class Gear
     
     /// <summary>Gets/sets the expected lifespan of the gear in years.</summary>
     public int Lifespan { get => _lifespan; private set => _lifespan = value; }
+    
+    /// <summary>Gets/sets the daily rental rate of the gear item in Canadian dollars.</summary>
+    public decimal DailyRate { get => _dailyRate; private set => _dailyRate = value; }
     
     /// <summary>Gets/sets the current status of the gear item.</summary>
     public GearStatus Status { get => _status; private set => _status = value; }
@@ -103,8 +109,24 @@ public abstract class Gear
     /// Gets the charge and maintenance rules for the gear type.
     /// Used for calculating daily rate or gear maintenance.
     /// </summary>
-    /// <returns>The Gear Policy containing target profit margin, deposit amount, and maintenance threshold.</returns>
+    /// <returns>The Gear Policy containing target profit margin, deposit amount, maintenance threshold,
+    /// and estimated annual maintenance costs.</returns>
     public abstract IGearPolicy GetGearPolicy();
+    
+    /// <summary>
+    /// Updates the daily rental rate of the gear item in Canadian dollars.
+    /// To be used by the daily rate calculator.
+    /// </summary>
+    /// <param name="newDailyRate">The new daily rental rate in Canadian dollars.</param>
+    public void UpdateDailyRate(decimal newDailyRate)
+    {
+        if (newDailyRate <= 0)
+            throw new ArgumentException("Daily rate must be greater than 0.");
+        
+        DailyRate = newDailyRate;
+    }
+    
+    
 
     /// <summary>
     /// Changes the status of a gear item.
@@ -112,7 +134,7 @@ public abstract class Gear
     /// <param name="status">The new status. Can be Available, Unavailable, UnderRepair, NeedsCleaning, or Retired.</param>
     public void UpdateStatus(GearStatus status)
     {
-        if (!Enum.IsDefined(status))
+        if (!Enum.IsDefined(typeof(GearStatus), status))
             throw new ArgumentException("Invalid gear status.");
         
         Status = status;
