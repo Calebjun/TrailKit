@@ -3,7 +3,7 @@
 
 using TrailKit.Domain.Policies.GearPolicies;
 
-namespace TrailKit.Domain.Entities.Gear;
+namespace TrailKit.Domain.Entities.GearTypes;
 
 /// <summary>
 /// A single tent in the catalog.
@@ -41,7 +41,6 @@ public class Tent : Gear
     /// <param name="description">Optional description.</param>
     /// <param name="purchasePrice">Purchase price of gear in $CAD.</param>
     /// <param name="lifespan">Expected lifespan of gear in years.</param>
-    /// <param name="expectedRentalDays">Expected number of days in a year it will be rented out.</param>
     /// <param name="tentType">Type of tent. E.g. backpacking, winter camping, car camping, etc.</param>
     /// <param name="sleepingCapacity">Maximum amount of people the tent can sleep.</param>
     /// <param name="weight">Tent's packed weight, in pounds.</param>

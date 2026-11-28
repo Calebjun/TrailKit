@@ -3,7 +3,7 @@
 
 using TrailKit.Domain.Enums;
 using TrailKit.Domain.Policies.GearPolicies;
-namespace TrailKit.Domain.Entities.Gear;
+namespace TrailKit.Domain.Entities.GearTypes;
 
 /// <summary>
 /// A single gear item available for rent in the catalog.
@@ -22,9 +22,6 @@ public abstract class Gear
     
     /// <summary>Optional description of the gear item.</summary>
     private string? _description;
-    
-    /// <summary>The cost per day to rent the gear item in Canadian dollars.</summary>
-    private decimal _dailyRate;
     
     /// <summary>The initial cost to purchase the gear item (for internal use) in Canadian dollars.</summary>
     private decimal _purchasePrice;
@@ -51,9 +48,6 @@ public abstract class Gear
     
     /// <summary>Gets/sets the optional description of the gear item.</summary>
     public string? Description { get => _description; private set => _description = value; }
-    
-    /// <summary>Gets/sets the daily rate to rent the gear item in Canadian dollars.</summary>
-    public decimal DailyRate { get => _dailyRate; private set => _dailyRate = value; }
     
     /// <summary>Gets/sets the initial purchase price of the gear item in Canadian dollars.</summary>
     public decimal PurchasePrice { get => _purchasePrice; private set => _purchasePrice = value; }

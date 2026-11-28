@@ -3,7 +3,7 @@
 
 using TrailKit.Domain.Policies.GearPolicies;
 
-namespace TrailKit.Domain.Entities.Gear;
+namespace TrailKit.Domain.Entities.GearTypes;
 
 /// <summary>
 /// A single bike in the catalog.
