@@ -4,12 +4,12 @@
 using TrailKit.Domain.Entities.GearTypes;
 using TrailKit.Domain.Policies.GearPolicies;
 
-namespace TrailKit.Application.Rules;
+namespace TrailKit.Domain.Services;
 
 /// <summary>
 /// Calculates the daily rental rate for a gear item based on its type and associated policy.
 /// </summary>
-public class GearRateCalculator
+public sealed class GearRateCalculator
 {   
     /// <summary>
     /// Calculates the daily rental rate for a given gear item based on its purchase price, lifespan, and associated gear policy.
