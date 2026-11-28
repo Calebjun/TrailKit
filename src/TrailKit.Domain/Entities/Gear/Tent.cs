@@ -1,6 +1,8 @@
 // Author: Alison
 // Purpose: To represent a concrete Tent available for rent in the catalog.
 
+using TrailKit.Domain.Policies.GearPolicies;
+
 namespace TrailKit.Domain.Entities.Gear;
 
 /// <summary>
@@ -43,9 +45,9 @@ public class Tent : Gear
     /// <param name="tentType">Type of tent. E.g. backpacking, winter camping, car camping, etc.</param>
     /// <param name="sleepingCapacity">Maximum amount of people the tent can sleep.</param>
     /// <param name="weight">Tent's packed weight, in pounds.</param>
-    public Tent(string serialNumber, string name, string? description, decimal purchasePrice, int lifespan,
-        int expectedRentalDays, string tentType, int sleepingCapacity, decimal weight)
-        : base(serialNumber, name, description, purchasePrice, lifespan, expectedRentalDays)
+    public Tent(string serialNumber, string name, string? description, decimal purchasePrice, int lifespan, 
+        string tentType, int sleepingCapacity, decimal weight)
+        : base(serialNumber, name, description, purchasePrice, lifespan)
     {
         if (string.IsNullOrWhiteSpace(tentType))
             throw new ArgumentException("Tent type is required.");
@@ -57,12 +59,11 @@ public class Tent : Gear
         TentType = tentType;
         SleepingCapacity = sleepingCapacity;
         Weight = weight;
-        
-        // Fixed deposit amount for all tents
-        DepositAmount = 30.00m;
-        
-        // Fixed maintenance threshold
-        MaintenanceThreshold = 15;
     }
+    #endregion
+    
+    #region Methods
+    /// <inheritdoc />
+    public override IGearPolicy GetGearPolicy() => new TentPolicy();
     #endregion
 }

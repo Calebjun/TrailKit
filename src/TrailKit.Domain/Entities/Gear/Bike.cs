@@ -1,6 +1,8 @@
 // Author: Alison
 // Purpose: To represent a concrete Bike available for rent in the catalog.
 
+using TrailKit.Domain.Policies.GearPolicies;
+
 namespace TrailKit.Domain.Entities.Gear;
 
 /// <summary>
@@ -39,13 +41,12 @@ public class Bike : Gear
     /// <param name="description">Optional description.</param>
     /// <param name="purchasePrice">Purchase price of gear in $CAD.</param>
     /// <param name="lifespan">Expected lifespan of gear in years.</param>
-    /// <param name="expectedRentalDays">Expected number of days in a year it will be rented out.</param>
     /// <param name="bikeType">Type of bike. E.g. mountain, road, gravel.</param>
     /// <param name="ageGroup">Intended age group of bike. I.e. infant, child, youth, or adult.</param>
     /// <param name="size">Size of the bike, x-small to x-large.</param>
-    public Bike(string serialNumber, string name, string? description, decimal purchasePrice, int lifespan,
-        int expectedRentalDays, string bikeType, string ageGroup, string size)
-        : base(serialNumber, name, description, purchasePrice, lifespan, expectedRentalDays)
+    public Bike(string serialNumber, string name, string? description, decimal purchasePrice, int lifespan, 
+        string bikeType, string ageGroup, string size)
+        : base(serialNumber, name, description, purchasePrice, lifespan)
     {
         if (string.IsNullOrWhiteSpace(bikeType))
             throw new ArgumentException("BikeType is required.");
@@ -59,12 +60,11 @@ public class Bike : Gear
         BikeType = bikeType;
         AgeGroup = ageGroup;
         Size = size;
-        
-        // Fixed deposit amount for all bikes
-        DepositAmount = 50.00m;
-        
-        // Fixed maintenance threshold
-        MaintenanceThreshold = 8;
     }
+    #endregion
+    
+    #region Methods
+    /// <inheritdoc />
+    public override IGearPolicy GetGearPolicy() => new BikePolicy();
     #endregion
 }
