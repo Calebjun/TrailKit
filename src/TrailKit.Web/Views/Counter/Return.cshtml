@@ -1,0 +1,117 @@
+@* Author: Caleb. UC3 Return form: inspect returned gear and record its condition. *@
+@model ReturnFormViewModel
+@{
+    ViewData["Title"] = "Return Gear";
+    bool isOverdue = Model.DueDate < DateTime.Today;
+}
+
+<h1 class="h3 mb-3">Return rental #@Model.RentalId</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Rental</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5"><label asp-for="CustomerName"></label></dt>
+                    <dd class="col-7">@Model.CustomerName</dd>
+
+                    <dt class="col-5"><label asp-for="GearName"></label></dt>
+                    <dd class="col-7">@Model.GearName</dd>
+
+                    <dt class="col-5"><label asp-for="PickedUpOn"></label></dt>
+                    <dd class="col-7">@Model.PickedUpOn.ToString("MMM d, h:mm tt")</dd>
+
+                    <dt class="col-5"><label asp-for="DueDate"></label></dt>
+                    <dd class="col-7">
+                        @Model.DueDate.ToString("MMM d")
+                        @if (isOverdue)
+                        {
+                            <span class="badge text-bg-danger ms-1">Overdue</span>
+                        }
+                    </dd>
+
+                    <dt class="col-5"><label asp-for="DepositAmount"></label></dt>
+                    <dd class="col-7">$@Model.DepositAmount.ToString("0.00")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Inspection</div>
+            <div class="card-body">
+                <form asp-action="Return" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    @* Sent back with the form. PickedUpOn lets validation reject a return dated before pickup. *@
+                    <input type="hidden" asp-for="RentalId" />
+                    <input type="hidden" asp-for="PickedUpOn" asp-format="{0:yyyy-MM-ddTHH:mm:ss}" />
+
+                    <div class="mb-3">
+                        <label asp-for="ReturnedOn" class="form-label"></label>
+                        <input asp-for="ReturnedOn" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                        <span asp-validation-for="ReturnedOn" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Condition" class="form-label"></label>
+                        <select asp-for="Condition" asp-items="Html.GetEnumSelectList<Condition>()" class="form-select">
+                            <option value="">Choose a condition</option>
+                        </select>
+                        <span asp-validation-for="Condition" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3" id="damage-group">
+                        <label asp-for="DamageCharge" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="DamageCharge" class="form-control" step="0.01" />
+                        </div>
+                        <span asp-validation-for="DamageCharge" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="NeedsCleaning" class="form-check-input" />
+                        <label asp-for="NeedsCleaning" class="form-check-label"></label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Record return</button>
+                        <a asp-action="Pickup" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Show the damage charge field only when the item is marked Damaged.
+        $(function () {
+            const damagedValue = '@((int)Condition.Damaged)';
+            const $condition = $('#Condition');
+            const $damageGroup = $('#damage-group');
+
+            function toggleDamage() {
+                const isDamaged = $condition.val() === damagedValue;
+                $damageGroup.toggle(isDamaged);
+                if (!isDamaged) {
+                    $('#DamageCharge').val('');
+                }
+            }
+
+            $condition.on('change', toggleDamage);
+            toggleDamage();
+        });
+    </script>
+}

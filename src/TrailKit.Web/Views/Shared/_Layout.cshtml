@@ -31,6 +31,10 @@
                             <li class="nav-item"><a class="nav-link" asp-controller="Customers" asp-action="Manage">Customers</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="Customers" asp-action="CreateStaff">Add staff</a></li>
                         }
+                        @if (User.IsInRole("CounterStaff") || User.IsInRole("Manager"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Counter" asp-action="Pickup">Counter</a></li>
+                        }
                     </ul>
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)

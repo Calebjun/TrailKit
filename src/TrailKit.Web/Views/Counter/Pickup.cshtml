@@ -1,0 +1,110 @@
+@* Author: Caleb. UC3 Pickup Desk: find today's reservations and hand gear to customers. *@
+@model PickupDeskViewModel
+@{
+    ViewData["Title"] = "Pickup Desk";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Pickup Desk</h1>
+    <span class="text-muted">@Model.Date.ToString("dddd, MMMM d")</span>
+</div>
+
+@if (Model.StatusMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @Model.StatusMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-8">
+        <form asp-action="Pickup" method="get" class="d-flex gap-2">
+            <input asp-for="Search" class="form-control" placeholder="Customer name or reservation #" />
+            <button type="submit" class="btn btn-primary">Search</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <a asp-action="Pickup" class="btn btn-outline-secondary">Clear</a>
+            }
+        </form>
+    </div>
+    <div class="col-md-4">
+        <form asp-action="Return" method="get" class="d-flex gap-2">
+            <input name="id" type="number" min="1" class="form-control" placeholder="Rental # to return" required />
+            <button type="submit" class="btn btn-outline-primary text-nowrap">Start return</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Ready for pickup</div>
+
+    @if (Model.HasNoResults)
+    {
+        <div class="card-body text-muted">
+            No reservations match. Check the spelling or clear the search.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Gear</th>
+                        <th>Serial</th>
+                        <th>Due back</th>
+                        <th class="text-end">Deposit</th>
+                        <th>Maintenance</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (PickupRowViewModel row in Model.Reservations)
+                    {
+                        <tr>
+                            <td>@row.ReservationId</td>
+                            <td>@row.CustomerName</td>
+                            <td>@row.GearName</td>
+                            <td><code>@row.GearSerial</code></td>
+                            <td>@row.ReturnDate.ToString("MMM d")</td>
+                            <td class="text-end">$@row.DepositAmount.ToString("0.00")</td>
+                            <td>
+                                @switch (row.MaintenanceAlert)
+                                {
+                                    case MaintenanceAlertLevel.Due:
+                                        <span class="badge text-bg-danger">Due now</span>
+                                        break;
+                                    case MaintenanceAlertLevel.Approaching:
+                                        <span class="badge text-bg-warning">@row.UsesUntilDue uses left</span>
+                                        break;
+                                    default:
+                                        <span class="badge text-bg-success">OK</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="PickUp" method="post" class="d-inline">
+                                    <input type="hidden" name="reservationId" value="@row.ReservationId" />
+                                    <button type="submit" class="btn btn-sm btn-primary" disabled="@(!row.CanPickUp)"
+                                            title="@(row.CanPickUp ? "Hand this item to the customer" : "Service this item first")">
+                                        Pick up
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
