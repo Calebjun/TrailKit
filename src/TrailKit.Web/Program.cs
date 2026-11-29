@@ -37,6 +37,8 @@ builder.Services.AddScoped<IRentalQueryRepository, PlaceholderRentalQueryReposit
 // Alison: catalog service / repositories
 // Layan:  reservation service / repositories
 // Caleb:  rental service / repositories
+builder.Services.AddScoped<IRentalRepository, RentalRepository>();
+builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
 
 // ---- Cookie login ----
 builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
