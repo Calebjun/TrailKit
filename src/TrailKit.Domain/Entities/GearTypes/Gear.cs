@@ -2,7 +2,8 @@
 // Purpose: To represent an abstract gear item available for rent.
 
 using TrailKit.Domain.Enums;
-namespace TrailKit.Domain.Entities;
+using TrailKit.Domain.Policies.GearPolicies;
+namespace TrailKit.Domain.Entities.GearTypes;
 
 /// <summary>
 /// A single gear item available for rent in the catalog.
@@ -22,29 +23,20 @@ public abstract class Gear
     /// <summary>Optional description of the gear item.</summary>
     private string? _description;
     
-    /// <summary>The cost per day to rent the gear item in Canadian dollars.</summary>
-    private decimal _dailyRate;
-    
     /// <summary>The initial cost to purchase the gear item (for internal use) in Canadian dollars.</summary>
     private decimal _purchasePrice;
 
     /// <summary>The expected lifespan of the gear item in years (for internal use).</summary>
     private int _lifespan;
 
-    /// <summary>The expected number of days in a year this gear item will be rented out.</summary>
-    private int _expectedRentalDays;
+    /// <summary>The daily rental rate of the gear item in Canadian dollars.</summary>
+    private decimal _dailyRate;
     
     /// <summary>The current status of the gear item. Defaults to "Available" when added to the catalog.</summary>
     private GearStatus _status;
     
     /// <summary>The amount of times this gear item has been rented out since its last maintenance.</summary>
     private int _useCount;
-
-    /// <summary>The deposit amount of the gear item in Canadian dollars.</summary>
-    private decimal _depositAmount;
-    
-    /// <summary>The number of uses a gear item can withstand before maintenance should be done.</summary>
-    private int _maintenanceThreshold;
     #endregion
     
     #region Properties
@@ -60,30 +52,22 @@ public abstract class Gear
     /// <summary>Gets/sets the optional description of the gear item.</summary>
     public string? Description { get => _description; private set => _description = value; }
     
-    /// <summary>Gets/sets the daily rate to rent the gear item in Canadian dollars.</summary>
-    public decimal DailyRate { get => _dailyRate; private set => _dailyRate = value; }
-    
     /// <summary>Gets/sets the initial purchase price of the gear item in Canadian dollars.</summary>
     public decimal PurchasePrice { get => _purchasePrice; private set => _purchasePrice = value; }
     
     /// <summary>Gets/sets the expected lifespan of the gear in years.</summary>
     public int Lifespan { get => _lifespan; private set => _lifespan = value; }
     
-    /// <summary>Gets/sets the expected number of days in a year the gear item will be rented out.</summary>
-    public int ExpectedRentalDays { get => _expectedRentalDays; private set => _expectedRentalDays = value; }
+    /// <summary>Gets/sets the daily rental rate of the gear item in Canadian dollars.</summary>
+    public decimal DailyRate { get => _dailyRate; private set => _dailyRate = value; }
     
     /// <summary>Gets/sets the current status of the gear item.</summary>
     public GearStatus Status { get => _status; private set => _status = value; }
     
     /// <summary>Gets/sets the amount of times the gear item has been rented out since its last maintenance.</summary>
     public int UseCount { get => _useCount; private set => _useCount = value; }
-    
-    /// <summary>Gets/sets the deposit amount of the gear item.</summary>
-    public decimal DepositAmount { get => _depositAmount; protected set => _depositAmount = value; }
-    
-    /// <summary>Gets/sets the number of uses a gear item can withstand before maintenance should be done.</summary>
-    public int MaintenanceThreshold { get => _maintenanceThreshold; protected set => _maintenanceThreshold = value; }
     #endregion
+    
     
     #region Constructors
     /// <summary>
@@ -94,9 +78,8 @@ public abstract class Gear
     /// <param name="description">Optional description.</param>
     /// <param name="purchasePrice">Purchase price of gear in $CAD.</param>
     /// <param name="lifespan">Expected lifespan of gear in years.</param>
-    /// <param name="expectedRentalDays">Expected number of days in a year it will be rented out.</param>
     protected Gear(string serialNumber, string name, string? description,
-        decimal purchasePrice, int lifespan, int expectedRentalDays)
+        decimal purchasePrice, int lifespan)
     {
         if (string.IsNullOrWhiteSpace(serialNumber))
             throw new ArgumentException("Serial number is required.");
@@ -109,16 +92,12 @@ public abstract class Gear
 
         if (lifespan <= 0)
             throw new ArgumentException("Lifespan must be greater than 0.");
-
-        if (expectedRentalDays is < 1 or > 365)
-            throw new ArgumentException("Expected rental days must be between 1 and 365.");
         
         SerialNumber = serialNumber;
         Name = name;
         Description = description;
         PurchasePrice = purchasePrice;
         Lifespan = lifespan;
-        ExpectedRentalDays = expectedRentalDays;
 
         Status = GearStatus.Available;
         UseCount = 0;
@@ -127,21 +106,27 @@ public abstract class Gear
     
     #region Methods
     /// <summary>
-    /// Calculates and sets the daily rate to charge for a gear item.
-    /// Calculated as (annual depreciation / expected rental days in a year) * 1 + profit margin.
+    /// Gets the charge and maintenance rules for the gear type.
+    /// Used for calculating daily rate or gear maintenance.
     /// </summary>
-    /// <param name="profitMargin">The profit margin in decimal form.
-    /// E.g., 30% profit margin = 0.30, 150% profit margin = 1.50. </param>
-    public void CalculateDailyRate(decimal profitMargin)
+    /// <returns>The Gear Policy containing target profit margin, deposit amount, maintenance threshold,
+    /// and estimated annual maintenance costs.</returns>
+    public abstract IGearPolicy GetGearPolicy();
+    
+    /// <summary>
+    /// Updates the daily rental rate of the gear item in Canadian dollars.
+    /// To be used by the daily rate calculator.
+    /// </summary>
+    /// <param name="newDailyRate">The new daily rental rate in Canadian dollars.</param>
+    public void UpdateDailyRate(decimal newDailyRate)
     {
-        if (profitMargin < 0)
-        {
-            throw new ArgumentException("Profit margin cannot be negative.");
-        }
-        decimal annualDepreciation = PurchasePrice / Lifespan;
-        decimal baseRate = annualDepreciation / ExpectedRentalDays;
-        DailyRate = Math.Round(baseRate * (1 + profitMargin), 2);
+        if (newDailyRate <= 0)
+            throw new ArgumentException("Daily rate must be greater than 0.");
+        
+        DailyRate = newDailyRate;
     }
+    
+    
 
     /// <summary>
     /// Changes the status of a gear item.
@@ -149,7 +134,7 @@ public abstract class Gear
     /// <param name="status">The new status. Can be Available, Unavailable, UnderRepair, NeedsCleaning, or Retired.</param>
     public void UpdateStatus(GearStatus status)
     {
-        if (!Enum.IsDefined(status))
+        if (!Enum.IsDefined(typeof(GearStatus), status))
             throw new ArgumentException("Invalid gear status.");
         
         Status = status;
