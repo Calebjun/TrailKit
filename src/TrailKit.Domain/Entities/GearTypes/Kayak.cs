@@ -1,7 +1,9 @@
 // Author: Alison
 // Purpose: To represent a concrete Kayak available for rent in the catalog.
 
-namespace TrailKit.Domain.Entities;
+using TrailKit.Domain.Policies.GearPolicies;
+
+namespace TrailKit.Domain.Entities.GearTypes;
 
 /// <summary>
 /// A single kayak in the catalog.
@@ -51,15 +53,14 @@ public class Kayak : Gear
     /// <param name="description">Optional description.</param>
     /// <param name="purchasePrice">Purchase price of gear in $CAD.</param>
     /// <param name="lifespan">Expected lifespan of gear in years.</param>
-    /// <param name="expectedRentalDays">Expected number of days in a year it will be rented out.</param>
     /// <param name="kayakType">Type of kayak, such as whitewater.</param>
     /// <param name="seatingStyle">Seating style of kayak, such as sit-inside.</param>
     /// <param name="numSeats">Number of seats in kayak.</param>
     /// <param name="weightCapacity">Weight limit of kayak in pounds.</param>
     /// <param name="length">Length of kayak in feet.</param>
     public Kayak(string serialNumber, string name, string? description, decimal purchasePrice, int lifespan, 
-        int expectedRentalDays, string kayakType, string seatingStyle, int numSeats, int weightCapacity, decimal length)
-        : base(serialNumber, name, description, purchasePrice, lifespan, expectedRentalDays)
+        string kayakType, string seatingStyle, int numSeats, int weightCapacity, decimal length)
+        : base(serialNumber, name, description, purchasePrice, lifespan)
     {
         if (string.IsNullOrWhiteSpace(kayakType))
             throw new ArgumentException("Kayak type is required.");
@@ -81,12 +82,11 @@ public class Kayak : Gear
         NumSeats = numSeats;
         WeightCapacity = weightCapacity;
         Length = length;
-        
-        // Fixed deposit amount for all Kayaks
-        DepositAmount = 70.00m;
-        
-        // Fixed maintenance threshold
-        MaintenanceThreshold = 10;
     }
+    #endregion
+    
+    #region Methods
+    /// <inheritdoc />
+    public override IGearPolicy GetGearPolicy() => new KayakPolicy();
     #endregion
 }
