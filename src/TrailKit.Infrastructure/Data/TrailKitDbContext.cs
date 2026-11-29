@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TrailKit.Domain.Entities;
 using TrailKit.Domain.Entities.Customers;
 using TrailKit.Domain.Enums;
 
@@ -23,6 +24,22 @@ public class TrailKitDbContext : DbContext
     /// <summary>All charges.</summary>
     public DbSet<Charge> Charges => Set<Charge>();
 
+    // ---- Caleb: UC3 Pick Up and Return Gear + UC5 Track Maintenance ----
+
+    /// <summary>All rentals, active and returned.</summary>
+    public DbSet<Rental> Rentals => Set<Rental>();
+
+    /// <summary>The deposit held on each rental.</summary>
+    public DbSet<DepositHold> DepositHolds => Set<DepositHold>();
+
+    /// <summary>All maintenance work logged on gear.</summary>
+    public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+
+    /// <summary>Stores decimals as SQLite REAL so queries can sum, sort and compare money.</summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<decimal>().HaveConversion<double>();
+    }
 
     /// <summary>Configures tables, keys, indexes and relationships.</summary>
     /// <param name="modelBuilder">The EF Core model builder.</param>

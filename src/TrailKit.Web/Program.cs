@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
 using TrailKit.Application.Rules;
 using TrailKit.Application.Services;
 using TrailKit.Domain.Entities.Customers;
@@ -12,8 +13,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 // ---- Database (Utsah): SQLite, connection string "TrailKitDb" in appsettings.json ----
+// The file name comes from appsettings.json. The code places it in App_Data inside the web project,
+// so it works the same in Visual Studio, on a Mac and under IIS.
+string dataFolder = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+Directory.CreateDirectory(dataFolder);
+
+var connection = new SqliteConnectionStringBuilder(builder.Configuration.GetConnectionString("TrailKitDb"));
+connection.DataSource = Path.Combine(dataFolder, connection.DataSource);
+
 builder.Services.AddDbContext<TrailKitDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("TrailKitDb")));
+    options.UseSqlite(connection.ToString()));
 
 // ---- Utsah: UC4 Manage Customers + UC8 Create Account ----
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
