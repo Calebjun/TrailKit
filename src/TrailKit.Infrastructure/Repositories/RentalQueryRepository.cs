@@ -47,19 +47,3 @@ public interface IRentalQueryRepository
     /// <returns>Number of late returns.</returns>
     Task<int> CountLateReturnsSinceAsync(int customerId, DateTime sinceUtc);
 }
-
-/// <summary>
-/// Author: Utsah Tamang
-/// Description: TEMPORARY. Returns no rentals and no late returns so the app runs before the rental
-/// tables are mapped. Replace with a real EF Core implementation and change the registration in Program.cs.
-/// </summary>
-public class PlaceholderRentalQueryRepository : IRentalQueryRepository
-{
-    /// <inheritdoc />
-    public Task<IReadOnlyList<RentalRecord>> GetForCustomerAsync(int customerId) =>
-        Task.FromResult<IReadOnlyList<RentalRecord>>(new List<RentalRecord>());
-
-    /// <inheritdoc />
-    public Task<int> CountLateReturnsSinceAsync(int customerId, DateTime sinceUtc) =>
-        Task.FromResult(0);
-}

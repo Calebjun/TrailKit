@@ -30,8 +30,7 @@ builder.Services.AddScoped<IPasswordHasher<Customer>, PasswordHasher<Customer>>(
 builder.Services.AddScoped<IStandingEvaluator, StandingEvaluator>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
-// TEMPORARY until the rental tables are mapped: swap for a real IRentalQueryRepository.
-builder.Services.AddScoped<IRentalQueryRepository, PlaceholderRentalQueryRepository>();
+builder.Services.AddScoped<IRentalQueryRepository, EfRentalQueryRepository>();
 
 // ---- Teammates register their services below ----
 // Alison: catalog service / repositories
