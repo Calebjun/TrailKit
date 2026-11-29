@@ -23,9 +23,9 @@ namespace TrailKit.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal>("Amount")
+                    b.Property<double>("Amount")
                         .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("REAL");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("TEXT");
@@ -57,6 +57,8 @@ namespace TrailKit.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("RentalId");
 
                     b.ToTable("Charges", (string)null);
                 });
@@ -123,6 +125,101 @@ namespace TrailKit.Infrastructure.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("TrailKit.Domain.Entities.DepositHold", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Amount")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("AppliedAmount")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("RentalId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RentalId")
+                        .IsUnique();
+
+                    b.ToTable("DepositHolds", (string)null);
+                });
+
+            modelBuilder.Entity("TrailKit.Domain.Entities.MaintenanceRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Cost")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("GearId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ServicedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WorkDone")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GearId");
+
+                    b.ToTable("MaintenanceRecords", (string)null);
+                });
+
+            modelBuilder.Entity("TrailKit.Domain.Entities.Rental", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Condition")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GearId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("NeedsCleaning")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("PickedUpOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ReservationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ReturnedOn")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("GearId", "ReturnedOn");
+
+                    b.ToTable("Rentals", (string)null);
+                });
+
             modelBuilder.Entity("TrailKit.Domain.Entities.Customers.MemberCustomer", b =>
                 {
                     b.HasBaseType("TrailKit.Domain.Entities.Customers.Customer");
@@ -145,7 +242,30 @@ namespace TrailKit.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TrailKit.Domain.Entities.Rental", null)
+                        .WithMany()
+                        .HasForeignKey("RentalId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("TrailKit.Domain.Entities.DepositHold", b =>
+                {
+                    b.HasOne("TrailKit.Domain.Entities.Rental", null)
+                        .WithOne()
+                        .HasForeignKey("TrailKit.Domain.Entities.DepositHold", "RentalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TrailKit.Domain.Entities.Rental", b =>
+                {
+                    b.HasOne("TrailKit.Domain.Entities.Customers.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TrailKit.Domain.Entities.Customers.Customer", b =>

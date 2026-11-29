@@ -80,5 +80,60 @@ public class TrailKitDbContext : DbContext
             entity.Property(ch => ch.Reason).IsRequired().HasMaxLength(200);
             entity.Property(ch => ch.WaivedReason).HasMaxLength(200);
         });
+
+        // ---- Caleb: UC3 Pick Up and Return Gear + UC5 Track Maintenance ----
+
+        modelBuilder.Entity<Rental>(entity =>
+        {
+            entity.ToTable("Rentals");
+            entity.HasKey(r => r.Id);
+
+            // Store the condition as text ("Good", "Worn", "Damaged") so the table is readable.
+            entity.Property(r => r.Condition).HasConversion<string>().HasMaxLength(20);
+
+            // Every rental belongs to one customer. Restrict stops a customer with rental history from being deleted.
+            entity.HasOne<Customer>()
+                  .WithMany()
+                  .HasForeignKey(r => r.CustomerId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            // Speeds up "is this item out right now?" lookups at pickup.
+            entity.HasIndex(r => new { r.GearId, r.ReturnedOn });
+
+            // Gear link: added once Alison maps Gear in this context.
+            // entity.HasOne<Gear>().WithMany().HasForeignKey(r => r.GearId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DepositHold>(entity =>
+        {
+            entity.ToTable("DepositHolds");
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.State).HasConversion<string>().HasMaxLength(20);
+
+            // One deposit per rental. Deleting a rental deletes its deposit.
+            entity.HasOne<Rental>()
+                  .WithOne()
+                  .HasForeignKey<DepositHold>(d => d.RentalId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MaintenanceRecord>(entity =>
+        {
+            entity.ToTable("MaintenanceRecords");
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.WorkDone).IsRequired().HasMaxLength(500);
+            entity.HasIndex(m => m.GearId);
+
+            // Gear link: added once Alison maps Gear in this context.
+            // entity.HasOne<Gear>().WithMany().HasForeignKey(m => m.GearId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Charges raised at return point back to the rental that caused them.
+        // SetNull keeps the charge if the rental is ever removed.
+        modelBuilder.Entity<Charge>()
+                    .HasOne<Rental>()
+                    .WithMany()
+                    .HasForeignKey(ch => ch.RentalId)
+                    .OnDelete(DeleteBehavior.SetNull);
     }
 }
