@@ -1,3 +1,6 @@
+// Author: Alison
+// Purpose: The repository for gear items, which manages the data access for gear items in the application.
+
 using Microsoft.EntityFrameworkCore;
 using TrailKit.Application.Dtos.GearDTOs;
 using TrailKit.Application.Interfaces;
@@ -16,9 +19,7 @@ public class GearRepository : IGearRepository
         _context = context;
     }
     
-    /// <summary>
-    /// Retrieves all gear items from the repository.
-    /// </summary>
+    // <inheritdoc />
     public async Task<IReadOnlyList<Gear>> GetAllGearAsync(
         CancellationToken cancellationToken = default)
     {
@@ -27,9 +28,7 @@ public class GearRepository : IGearRepository
             .ToListAsync(cancellationToken);
     }
     
-    /// <summary>
-    /// Gets gear item by ID.
-    /// </summary>
+    // <inheritdoc />
     public async Task<Gear?> GetGearByIdAsync(
         int id,
         CancellationToken cancellationToken = default)
@@ -40,9 +39,7 @@ public class GearRepository : IGearRepository
                 cancellationToken);
     }
     
-    /// <summary>
-    /// Searches for gear items based on the provided search criteria.
-    /// </summary>
+    // <inheritdoc />
     public async Task<IReadOnlyList<Gear>> SearchGearAsync(
         GearSearchDto search,
         CancellationToken cancellationToken = default)
@@ -78,13 +75,6 @@ public class GearRepository : IGearRepository
             }
         }
         
-        // Filter by status
-        if (search.Status.HasValue)
-        {
-            query = query.Where(g => 
-                g.Status == search.Status.Value);
-        }
-        
         // Filter by minimum daily rate
         if (search.MinDailyRate.HasValue)
         {
@@ -100,5 +90,50 @@ public class GearRepository : IGearRepository
         }
         
         return await query.ToListAsync(cancellationToken);
+    }
+    
+    // <inheritdoc />
+    public async Task<IReadOnlyList<Gear>> GetAvailableGearAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Gear
+            .AsNoTracking()
+            .Where(g => g.Status == GearStatus.Available)
+            .ToListAsync(cancellationToken);
+    }
+    
+    // <inheritdoc />
+    public async Task<bool> GearSerialNumberExistsAsync(
+        string serialNumber,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Gear
+            .AnyAsync(
+                g => g.SerialNumber == serialNumber,
+                cancellationToken);
+    }
+    
+    // <inheritdoc />
+    public async Task AddGearAsync(
+        Gear gear,
+        CancellationToken cancellationToken = default)
+    {
+        await _context.Gear.AddAsync(gear, cancellationToken);
+    }
+    
+    // <inheritdoc />
+    public Task DeleteGearAsync(
+        Gear gear,
+        CancellationToken cancellationToken = default)
+    {
+        _context.Gear.Remove(gear);
+        return Task.CompletedTask;
+    }
+    
+    // <inheritdoc />
+    public async Task SaveChangesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        await _context.SaveChangesAsync(cancellationToken);
     }
 }
