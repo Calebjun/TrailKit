@@ -34,10 +34,6 @@
                         @if (User.IsInRole("CounterStaff") || User.IsInRole("Manager"))
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="Counter" asp-action="Pickup">Counter</a></li>
-                        }
-                        @if (User.IsInRole("CounterStaff") || User.IsInRole("Manager"))
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Counter" asp-action="Pickup">Counter</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="Maintenance" asp-action="Index">Maintenance</a></li>
                         }
                     </ul>
