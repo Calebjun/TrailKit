@@ -36,6 +36,11 @@ public class TrailKitDbContext : DbContext
     /// <summary>All maintenance work logged on gear.</summary>
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
 
+    // ---- Layan: UC1 Reserve Gear ----
+
+    /// <summary>All reservations: Pending, Fulfilled and Cancelled.</summary>
+    public DbSet<Reservation> Reservations => Set<Reservation>();
+
     /// <summary>Stores decimals as SQLite REAL so queries can sum, sort and compare money.</summary>
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -140,6 +145,33 @@ public class TrailKitDbContext : DbContext
                     .HasOne<Rental>()
                     .WithMany()
                     .HasForeignKey(ch => ch.RentalId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+        // ---- Layan: UC1 Reserve Gear ----
+
+        modelBuilder.Entity<Reservation>(entity =>
+        {
+            entity.ToTable("Reservations");
+            entity.HasKey(r => r.Id);
+
+            // Store the status as text ("Pending") so the table is easy to read.
+            entity.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
+
+            // Every reservation belongs to one customer. Restrict stops a customer with reservations from being deleted.
+            entity.HasOne<Customer>()
+                  .WithMany()
+                  .HasForeignKey(r => r.CustomerId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            // Speeds up the calendar and the overlap check.
+            entity.HasIndex(r => new { r.GearId, r.Status });
+        });
+
+        // A rental made at pickup points back to the reservation it fulfills.
+        modelBuilder.Entity<Rental>()
+                    .HasOne<Reservation>()
+                    .WithMany()
+                    .HasForeignKey(r => r.ReservationId)
                     .OnDelete(DeleteBehavior.SetNull);
         
         // ---- Alison: UC2 Gear Catalog ----
