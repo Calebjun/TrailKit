@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TrailKit.Domain\TrailKit.Domain.csproj" />
-    <ProjectReference Include="..\TrailKit.Infrastructure\TrailKit.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -1,0 +1,115 @@
+@* Author: Caleb. UC5 Log Maintenance: record service work and see the item's history. *@
+@model LogMaintenanceViewModel
+@{
+    ViewData["Title"] = "Log Maintenance";
+}
+
+<h1 class="h3 mb-3">Log maintenance</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header">Item</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5"><label asp-for="GearName"></label></dt>
+                    <dd class="col-7">@Model.GearName</dd>
+
+                    <dt class="col-5"><label asp-for="UseCount"></label></dt>
+                    <dd class="col-7">@Model.UseCount</dd>
+
+                    <dt class="col-5"><label asp-for="Threshold"></label></dt>
+                    <dd class="col-7">@Model.Threshold rentals</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <span>Service history</span>
+                <span class="text-muted">Total $@Model.TotalCost.ToString("0.00")</span>
+            </div>
+
+            @if (!Model.History.Any())
+            {
+                <div class="card-body text-muted">No maintenance logged yet.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (MaintenanceRecordDto job in Model.History)
+                    {
+                        <li class="list-group-item d-flex justify-content-between gap-3">
+                            <div>
+                                <div>@job.WorkDone</div>
+                                <div class="small text-muted">@job.ServicedOn.ToString("MMM d, yyyy")</div>
+                            </div>
+                            <div class="text-nowrap">$@job.Cost.ToString("0.00")</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">New service</div>
+            <div class="card-body">
+                <form asp-action="Log" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <input type="hidden" asp-for="GearId" />
+
+                    <div class="mb-3">
+                        <label asp-for="ServicedOn" class="form-label"></label>
+                        <input asp-for="ServicedOn" class="form-control" />
+                        <span asp-validation-for="ServicedOn" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="WorkDone" class="form-label"></label>
+                        <textarea asp-for="WorkDone" class="form-control" rows="3" maxlength="500"
+                                  placeholder="For example: replaced two tent poles, resealed seams"></textarea>
+                        <div class="d-flex justify-content-between">
+                            <span asp-validation-for="WorkDone" class="text-danger"></span>
+                            <span id="work-count" class="small text-muted ms-auto">0 / 500</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Cost" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="Cost" class="form-control" />
+                        </div>
+                        <span asp-validation-for="Cost" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save service</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Live character count for the description, so staff see how much room is left.
+        $(function () {
+            const $work = $('#WorkDone');
+            const $count = $('#work-count');
+
+            function updateCount() {
+                $count.text($work.val().length + ' / 500');
+            }
+
+            $work.on('input', updateCount);
+            updateCount();
+        });
+    </script>
+}
