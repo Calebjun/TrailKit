@@ -2,7 +2,7 @@ using TrailKit.Application.Dtos;
 using TrailKit.Application.Rules;
 using TrailKit.Domain.Entities.Customers;
 using TrailKit.Domain.Enums;
-using TrailKit.Infrastructure.Repositories;
+using TrailKit.Application.Interfaces;
 
 namespace TrailKit.Application.Services;
 

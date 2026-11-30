@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+	<ProjectReference Include="..\TrailKit.Application\TrailKit.Application.csproj" />
     <ProjectReference Include="..\TrailKit.Domain\TrailKit.Domain.csproj" />
   </ItemGroup>
 

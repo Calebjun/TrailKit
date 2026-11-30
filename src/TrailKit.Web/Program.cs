@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
 using TrailKit.Application.Rules;
 using TrailKit.Application.Services;
 using TrailKit.Domain.Entities.Customers;
 using TrailKit.Infrastructure.Data;
 using TrailKit.Infrastructure.Repositories;
+using TrailKit.Application.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,8 +14,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 // ---- Database (Utsah): SQLite, connection string "TrailKitDb" in appsettings.json ----
+// The file name comes from appsettings.json. The code places it in App_Data inside the web project,
+// so it works the same in Visual Studio, on a Mac and under IIS.
+string dataFolder = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+Directory.CreateDirectory(dataFolder);
+
+var connection = new SqliteConnectionStringBuilder(builder.Configuration.GetConnectionString("TrailKitDb"));
+connection.DataSource = Path.Combine(dataFolder, connection.DataSource);
+
 builder.Services.AddDbContext<TrailKitDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("TrailKitDb")));
+    options.UseSqlite(connection.ToString()));
 
 // ---- Utsah: UC4 Manage Customers + UC8 Create Account ----
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
@@ -21,13 +31,16 @@ builder.Services.AddScoped<IPasswordHasher<Customer>, PasswordHasher<Customer>>(
 builder.Services.AddScoped<IStandingEvaluator, StandingEvaluator>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
-// TEMPORARY until the rental tables are mapped: swap for a real IRentalQueryRepository.
-builder.Services.AddScoped<IRentalQueryRepository, PlaceholderRentalQueryRepository>();
+builder.Services.AddScoped<IRentalQueryRepository, EfRentalQueryRepository>();
 
 // ---- Teammates register their services below ----
 // Alison: catalog service / repositories
 // Layan:  reservation service / repositories
 // Caleb:  rental service / repositories
+builder.Services.AddScoped<IRentalRepository, RentalRepository>();
+builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
+builder.Services.AddScoped<MaintenanceMonitor>();
+builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
 
 // ---- Cookie login ----
 builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>

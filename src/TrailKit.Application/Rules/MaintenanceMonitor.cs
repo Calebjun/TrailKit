@@ -2,7 +2,7 @@
 // Purpose: Decides when gear needs maintenance, based on how many times it has been rented.
 
 using TrailKit.Domain.Enums;
-using TrailKit.Domain.Entities;
+using TrailKit.Domain.Entities.GearTypes;
 
 namespace TrailKit.Application.Rules;
 
@@ -45,7 +45,7 @@ public class MaintenanceMonitor
     /// </summary>
     /// <param name="gear">The gear item to check.</param>
     /// <returns>The item's alert level.</returns>
-    public MaintenanceAlertLevel Check(Gear gear) => Check(gear.UseCount, gear.MaintenanceThreshold);
+    public MaintenanceAlertLevel Check(Gear gear) => Check(gear.UseCount, gear.GetGearPolicy().MaintenanceThreshold);
 
     /// <summary>
     /// Checks whether an item must be serviced before it can be rented again.
