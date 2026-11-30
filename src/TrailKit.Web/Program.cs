@@ -7,6 +7,7 @@ using TrailKit.Domain.Entities.Customers;
 using TrailKit.Infrastructure.Data;
 using TrailKit.Infrastructure.Repositories;
 using TrailKit.Application.Interfaces;
+using TrailKit.Domain.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +37,8 @@ builder.Services.AddScoped<IRentalQueryRepository, EfRentalQueryRepository>();
 // ---- Teammates register their services below ----
 // Alison: catalog service / repositories
 builder.Services.AddScoped<IGearRepository, GearRepository>();
+builder.Services.AddScoped<GearCatalogService>();
+builder.Services.AddSingleton<GearRateCalculator>();
 // Layan:  reservation service / repositories
 builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 // Caleb:  rental service / repositories
