@@ -110,9 +110,7 @@ public class TrailKitDbContext : DbContext
 
             // Speeds up "is this item out right now?" lookups at pickup.
             entity.HasIndex(r => new { r.GearId, r.ReturnedOn });
-
-            // Gear link: added once Alison maps Gear in this context.
-            // entity.HasOne<Gear>().WithMany().HasForeignKey(r => r.GearId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Gear>().WithMany().HasForeignKey(r => r.GearId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<DepositHold>(entity =>
@@ -134,9 +132,7 @@ public class TrailKitDbContext : DbContext
             entity.HasKey(m => m.Id);
             entity.Property(m => m.WorkDone).IsRequired().HasMaxLength(500);
             entity.HasIndex(m => m.GearId);
-
-            // Gear link: added once Alison maps Gear in this context.
-            // entity.HasOne<Gear>().WithMany().HasForeignKey(m => m.GearId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Gear>().WithMany().HasForeignKey(m => m.GearId).OnDelete(DeleteBehavior.Restrict);
         });
 
         // Charges raised at return point back to the rental that caused them.
