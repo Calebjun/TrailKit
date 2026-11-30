@@ -20,7 +20,7 @@ public class GearSearchDto
     public string? GearSpecificType { get; set; }
     
     /// <summary>The status of the gear item to search by.</summary>
-    public GearStatus? Status { get; set; }
+    public string? Status { get; set; }
     
     /// <summary>The minimum daily rate of the gear item to search by.</summary>
     public decimal? MinDailyRate { get; set; }

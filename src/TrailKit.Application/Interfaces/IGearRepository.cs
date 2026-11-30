@@ -2,6 +2,7 @@
 // Purpose: The interface for the GearRepository, which manages gear items in the application.
 
 using TrailKit.Domain.Entities.GearTypes;
+using TrailKit.Application.Dtos.GearDTOs;
 
 namespace TrailKit.Application.Interfaces;
 
@@ -27,6 +28,24 @@ public interface IGearRepository
     /// <returns>The gear item if found; otherwise, null.</returns>
     Task<Gear?> GetGearByIdAsync(
         int id,
+        CancellationToken cancellationToken = default);
+    
+    /// <summary>
+    /// Searches for gear items based on the provided search criteria.
+    /// </summary>
+    /// <param name="search">The search criteria to filter gear items.</param>
+    /// <param name="cancellationToken">Optional cancellation token.</param>
+    /// <returns>A read-only list of gear items matching the search criteria.</returns>
+    Task<IReadOnlyList<Gear>> SearchGearAsync(
+        GearSearchDto search,
+        CancellationToken cancellationToken = default);
+    
+    /// <summary>
+    /// Retrieves all available gear items from the repository.
+    /// </summary>
+    /// <param name="cancellationToken">Optional cancellation token.</param>
+    /// <returns>A read-only list of available gear items.</returns>
+    Task<IReadOnlyList<Gear>> GetAvailableGearAsync(
         CancellationToken cancellationToken = default);
     
     /// <summary>

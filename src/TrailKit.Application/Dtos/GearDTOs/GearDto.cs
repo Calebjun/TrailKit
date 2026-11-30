@@ -13,7 +13,6 @@ namespace TrailKit.Application.Dtos.GearDTOs;
 /// <param name="DailyRate">The daily rental rate for the gear item</param>
 /// <param name="Status">The current status of the gear item</param>
 /// <param name="GearType">The type of gear</param>
-/// <param name="GearSpecificType">The specific type of gear</param>
 public record GearDto(
     int Id,
     string SerialNumber,
@@ -21,7 +20,6 @@ public record GearDto(
     string? Description,
     decimal DailyRate,
     string Status,
-    string GearType,
-    string GearSpecificType
+    string GearType
     );
     
