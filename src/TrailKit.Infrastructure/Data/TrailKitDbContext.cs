@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TrailKit.Domain.Entities;
 using TrailKit.Domain.Entities.Customers;
+using TrailKit.Domain.Entities.GearTypes;
 using TrailKit.Domain.Enums;
 
 namespace TrailKit.Infrastructure.Data;
@@ -45,6 +46,11 @@ public class TrailKitDbContext : DbContext
     {
         configurationBuilder.Properties<decimal>().HaveConversion<double>();
     }
+    
+    /// ---- Alison: UC2 Gear Catalog ----
+    
+    /// <summary>All gear items, including kayaks, tents, and bikes.</summary>
+    public DbSet<Gear> Gear => Set<Gear>();
 
     /// <summary>Configures tables, keys, indexes and relationships.</summary>
     /// <param name="modelBuilder">The EF Core model builder.</param>
@@ -167,5 +173,56 @@ public class TrailKitDbContext : DbContext
                     .WithMany()
                     .HasForeignKey(r => r.ReservationId)
                     .OnDelete(DeleteBehavior.SetNull);
+        
+        // ---- Alison: UC2 Gear Catalog ----
+        
+        // Gear configuration
+        modelBuilder.Entity<Gear>(entity =>
+        {
+            entity.ToTable("Gear");
+            entity.HasKey(g => g.Id);
+
+            // One table for all gear types, told apart by a discriminator column
+            entity.HasDiscriminator<string>("GearType")
+                  .HasValue<Kayak>("Kayak")
+                  .HasValue<Tent>("Tent")
+                  .HasValue<Bike>("Bike");
+            
+            entity.Property(g=> g.SerialNumber).IsRequired().HasMaxLength(50);
+            entity.Property(g => g.Name).IsRequired().HasMaxLength(100);
+            entity.Property(g => g.Description).HasMaxLength(500);
+            entity.Property(g => g.PurchasePrice).IsRequired().HasPrecision(18, 2);
+            entity.Property(g=> g.Lifespan).IsRequired();
+            entity.Property(g => g.DailyRate).IsRequired().HasPrecision(18, 2);
+            entity.Property(g => g.Status).IsRequired().HasConversion<string>();
+            entity.Property(g=> g.UseCount).IsRequired();
+        });
+        
+        // Kayak configuration
+        modelBuilder.Entity<Kayak>(entity =>
+        {
+            entity.Property(k => k.KayakType).IsRequired().HasMaxLength(50);
+            entity.Property(k => k.SeatingStyle).IsRequired().HasMaxLength(50);
+            entity.Property(k => k.NumSeats).IsRequired();
+            entity.Property(k => k.WeightCapacity).IsRequired();
+            entity.Property(k => k.Length).IsRequired().HasPrecision(18, 2);
+        });
+        
+        // Tent configuration
+        modelBuilder.Entity<Tent>(entity =>
+        {
+            entity.Property(t => t.TentType).IsRequired().HasMaxLength(50);
+            entity.Property(t => t.SleepingCapacity).IsRequired();
+            entity.Property(t => t.Weight).IsRequired().HasPrecision(18, 2);
+        });
+        
+        // Bike configuration
+        modelBuilder.Entity<Bike>(entity =>
+        {
+            entity.Property(b => b.BikeType).IsRequired().HasMaxLength(50);
+            entity.Property(b => b.AgeGroup).IsRequired().HasMaxLength(50);
+            entity.Property(b => b.Size).IsRequired().HasMaxLength(50);
+        });
+
     }
 }
