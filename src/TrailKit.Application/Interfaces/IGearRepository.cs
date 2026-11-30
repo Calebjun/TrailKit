@@ -69,16 +69,6 @@ public interface IGearRepository
         CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// Updates an existing gear item in the repository.
-    /// </summary>
-    /// <param name="gear">The gear item to update.</param>
-    /// <param name="cancellationToken">Optional cancellation token.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    Task UpdateGearAsync(
-        Gear gear,
-        CancellationToken cancellationToken = default);
-    
-    /// <summary>
     /// Deletes a gear item from the repository.
     /// </summary>
     /// <param name="gear">The gear item to delete.</param>

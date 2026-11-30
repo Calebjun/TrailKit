@@ -1,10 +1,12 @@
 // Author: Alison
 // Purpose: The DTO for gear items, as seen in the catalog by customers or management
 
+using TrailKit.Domain.Enums;
+
 namespace TrailKit.Application.Dtos.GearDTOs;
 
 /// <summary>
-/// The DTO for gear items, as seen in the catalog by customers or management.
+/// The DTO for gear items, as seen in the catalog by customers.
 /// </summary>
 /// <param name="Id">Database ID</param>
 /// <param name="SerialNumber">The serial number of the gear item</param>
@@ -19,7 +21,7 @@ public record GearDto(
     string Name,
     string? Description,
     decimal DailyRate,
-    string Status,
+    GearStatus Status,
     string GearType
     );
     

@@ -1,6 +1,12 @@
 namespace TrailKit.Application.Dtos.GearDTOs;
 
+/// <summary>
+/// The DTO for updating an existing gear item.
+/// </summary>
 public class UpdateGearDto
 {
-    // to be completed
+    public string Name { get; set; }
+    public string? Description { get; set; }
+    public decimal PurchasePrice { get; set; }
+    public int Lifespan { get; set; }
 }

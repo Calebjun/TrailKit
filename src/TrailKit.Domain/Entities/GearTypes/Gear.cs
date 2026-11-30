@@ -3,6 +3,8 @@
 
 using TrailKit.Domain.Enums;
 using TrailKit.Domain.Policies.GearPolicies;
+using TrailKit.Domain.Services;
+
 namespace TrailKit.Domain.Entities.GearTypes;
 
 /// <summary>
@@ -112,21 +114,39 @@ public abstract class Gear
     /// <returns>The Gear Policy containing target profit margin, deposit amount, maintenance threshold,
     /// and estimated annual maintenance costs.</returns>
     public abstract IGearPolicy GetGearPolicy();
-    
+
     /// <summary>
-    /// Updates the daily rental rate of the gear item in Canadian dollars.
-    /// To be used by the daily rate calculator.
+    /// Calculates the daily rental rate of the gear item in Canadian dollars using the provided calculator.
     /// </summary>
-    /// <param name="newDailyRate">The new daily rental rate in Canadian dollars.</param>
-    public void UpdateDailyRate(decimal newDailyRate)
+    /// <param name="calculator">The gear rate calculator to use for calculating the daily rate.</param>
+    public void RecalculateDailyRate(GearRateCalculator calculator)
     {
-        if (newDailyRate <= 0)
-            throw new ArgumentException("Daily rate must be greater than 0.");
-        
-        DailyRate = newDailyRate;
+        DailyRate = calculator.CalculateDailyRate(this);
     }
     
-    
+    /// <summary>
+    /// Updates the details of the gear item, including name, description, purchase price, and lifespan.
+    /// </summary>
+    /// <param name="name">The name of the gear item.</param>
+    /// <param name="description">The description of the gear item.</param>
+    /// <param name="purchasePrice">The purchase price of the gear item.</param>
+    /// <param name="lifespan">The expected lifespan of the gear item in years.</param>
+    public void UpdateDetails(string name, string? description, decimal purchasePrice, int lifespan)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Gear name is required.");
+        
+        if (purchasePrice <= 0)
+            throw new ArgumentException("Purchase price must be greater than 0.");
+        
+        if (lifespan <= 0)
+            throw new ArgumentException("Lifespan must be greater than 0.");
+        
+        Name = name;
+        Description = description;
+        PurchasePrice = purchasePrice;
+        Lifespan = lifespan;
+    }
 
     /// <summary>
     /// Changes the status of a gear item.

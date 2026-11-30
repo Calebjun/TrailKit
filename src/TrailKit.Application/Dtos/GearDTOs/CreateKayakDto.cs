@@ -16,6 +16,6 @@ public class CreateKayakDto
     public string KayakType { get; set; } = string.Empty;
     public string SeatingStyle { get; set; } = string.Empty;
     public int NumSeats { get; set; }
-    public decimal WeightCapacity { get; set; }
+    public int WeightCapacity { get; set; }
     public decimal Length { get; set; }
 }
