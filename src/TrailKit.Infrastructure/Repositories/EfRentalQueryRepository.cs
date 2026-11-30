@@ -4,6 +4,8 @@
 using Microsoft.EntityFrameworkCore;
 using TrailKit.Domain.Entities;
 using TrailKit.Infrastructure.Data;
+using TrailKit.Application.Dtos;
+using TrailKit.Application.Interfaces;
 
 namespace TrailKit.Infrastructure.Repositories;
 

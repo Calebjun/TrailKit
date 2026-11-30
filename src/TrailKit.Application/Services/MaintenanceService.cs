@@ -3,7 +3,7 @@
 
 using TrailKit.Application.Dtos;
 using TrailKit.Domain.Entities;
-using TrailKit.Infrastructure.Repositories;
+using TrailKit.Application.Interfaces;
 
 namespace TrailKit.Application.Services;
 
