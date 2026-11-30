@@ -38,6 +38,8 @@ builder.Services.AddScoped<IRentalQueryRepository, EfRentalQueryRepository>();
 // Caleb:  rental service / repositories
 builder.Services.AddScoped<IRentalRepository, RentalRepository>();
 builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
+builder.Services.AddScoped<MaintenanceMonitor>();
+builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
 
 // ---- Cookie login ----
 builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
