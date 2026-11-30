@@ -6,6 +6,7 @@ using TrailKit.Application.Services;
 using TrailKit.Domain.Entities.Customers;
 using TrailKit.Infrastructure.Data;
 using TrailKit.Infrastructure.Repositories;
+using TrailKit.Application.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 

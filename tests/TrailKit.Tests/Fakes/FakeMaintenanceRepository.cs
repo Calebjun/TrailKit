@@ -2,7 +2,7 @@
 // Purpose: An in-memory stand-in for MaintenanceRepository, so MaintenanceService can be tested without a database.
 
 using TrailKit.Domain.Entities;
-using TrailKit.Infrastructure.Repositories;
+using TrailKit.Application.Interfaces;
 
 namespace TrailKit.Tests.Fakes;
 
