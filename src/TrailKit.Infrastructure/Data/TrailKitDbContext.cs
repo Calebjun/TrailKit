@@ -182,7 +182,7 @@ public class TrailKitDbContext : DbContext
             entity.ToTable("Gear");
             entity.HasKey(g => g.Id);
 
-            // One table for all gear types, told apart by a discriminator column.
+            // One table for all gear types, told apart by a discriminator column
             entity.HasDiscriminator<string>("GearType")
                   .HasValue<Kayak>("Kayak")
                   .HasValue<Tent>("Tent")
