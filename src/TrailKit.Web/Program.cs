@@ -42,6 +42,13 @@ builder.Services.AddSingleton<GearRateCalculator>();
 
 // Layan:  reservation service / repositories
 builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
+// Layan: UC1 max rental days rule (Tent 14, Bike 7, Kayak 5) used by ReservationService
+builder.Services.AddScoped<RentalPeriodRule>();
+// Layan: UC7 loyalty points (repository, money rules and service)
+builder.Services.AddScoped<ILoyaltyRepository, LoyaltyRepository>();
+builder.Services.AddScoped<LoyaltyCalculator>();
+builder.Services.AddScoped<ILoyaltyService, LoyaltyService>();
 // Caleb:  rental service / repositories
 builder.Services.AddScoped<IRentalRepository, RentalRepository>();
 builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();

@@ -96,6 +96,25 @@ public class GearCatalogService
     #endregion
 
     #region Management Operations
+
+    /// <summary>
+    /// Gets gear item by id for management.
+    /// </summary>
+    public async Task<GearManagementDto?> GetGearForManagementByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        var gear = await _gearRepository.GetGearByIdAsync(id, cancellationToken);
+        
+        if (gear == null)
+        {
+            return null;
+        }
+
+        return MapToManagementDto(gear);
+
+    }
+    
     /// <summary>
     /// Adds a new kayak to the gear catalog.
     /// </summary>
@@ -286,6 +305,79 @@ public class GearCatalogService
 
             _ => throw new InvalidOperationException(
                 $"Unknown gear type: {gear.GetType().Name}")
+        };
+    }
+    
+    /// <summary>
+    /// Maps a Gear entity to a GearManagementDto for data transfer.
+    /// </summary>
+    private static GearManagementDto MapToManagementDto(Gear gear)
+    {
+        var policy = gear.GetGearPolicy();
+        
+        return gear switch
+        {
+            Kayak kayak => new KayakManagementDto(
+                kayak.Id,
+                kayak.SerialNumber,
+                kayak.Name,
+                kayak.Description,
+                kayak.PurchasePrice,
+                kayak.Lifespan,
+                kayak.UseCount,
+                kayak.DailyRate,
+                kayak.Status,
+                "Kayak",
+                policy.DepositAmount,
+                policy.TargetProfitMargin,
+                policy.MaintenanceThreshold,
+                policy.EstimatedAnnualMaintenanceCosts,
+                kayak.KayakType,
+                kayak.SeatingStyle,
+                kayak.NumSeats,
+                kayak.WeightCapacity,
+                kayak.Length),
+
+            Tent tent => new TentManagementDto(
+                tent.Id,
+                tent.SerialNumber,
+                tent.Name,
+                tent.Description,
+                tent.PurchasePrice,
+                tent.Lifespan,
+                tent.UseCount,
+                tent.DailyRate,
+                tent.Status,
+                "Tent",
+                policy.DepositAmount,
+                policy.TargetProfitMargin,
+                policy.MaintenanceThreshold,
+                policy.EstimatedAnnualMaintenanceCosts,
+                tent.TentType,
+                tent.SleepingCapacity,
+                tent.Weight),
+
+            Bike bike => new BikeManagementDto(
+                bike.Id,
+                bike.SerialNumber,
+                bike.Name,
+                bike.Description,
+                bike.PurchasePrice,
+                bike.Lifespan,
+                bike.UseCount,
+                bike.DailyRate,
+                bike.Status,
+                "Bike",
+                policy.DepositAmount,
+                policy.TargetProfitMargin,
+                policy.MaintenanceThreshold,
+                policy.EstimatedAnnualMaintenanceCosts,
+                bike.BikeType,
+                bike.AgeGroup,
+                bike.Size),
+
+            _ => throw new InvalidOperationException(
+                    $"Unknown gear type: {gear.GetType().Name}")
         };
     }
     
