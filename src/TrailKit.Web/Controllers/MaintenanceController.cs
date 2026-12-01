@@ -111,6 +111,31 @@ public class MaintenanceController : Controller
     }
 
     /// <summary>
+    /// Marks gear that came back dirty as cleaned.
+    /// </summary>
+    /// <param name="id">The gear item id.</param>
+    /// <returns>A redirect to the dashboard with a confirmation or an error.</returns>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarkCleaned(int id)
+    {
+        ServiceResult<GearStatus> result = await _maintenanceService.MarkCleanedAsync(id);
+
+        if (result.Success)
+        {
+            TempData["Message"] = result.Value == GearStatus.Available
+                ? $"Gear #{id} marked cleaned and back on the shelf."
+                : $"Gear #{id} marked cleaned. It is due for maintenance, so it went to repair.";
+        }
+        else
+        {
+            TempData["Error"] = result.Error;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
     /// Fills the form's display-only fields and history, which are not posted back with the form.
     /// </summary>
     /// <param name="model">The form to fill.</param>
@@ -137,6 +162,7 @@ public class MaintenanceController : Controller
         GearName = s.GearName,
         GearSerial = s.GearSerial,
         GearType = s.GearType,
+        Status = s.Status,
         UseCount = s.UseCount,
         Threshold = s.Threshold,
         AlertLevel = s.AlertLevel,

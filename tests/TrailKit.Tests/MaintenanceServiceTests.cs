@@ -200,4 +200,37 @@ public class MaintenanceServiceTests
         Assert.That(dashboard[1].AlertLevel, Is.EqualTo(MaintenanceAlertLevel.Approaching));
         Assert.That(dashboard[1].GearType, Is.EqualTo("Tent"));
     }
+    /// <summary>Cleaned gear goes back on the shelf.</summary>
+    [Test]
+    public async Task MarkCleanedAsync_NeedsCleaning_BecomesAvailable()
+    {
+        _tent.UpdateStatus(GearStatus.NeedsCleaning);
+
+        ServiceResult<GearStatus> result = await _service.MarkCleanedAsync(3);
+
+        Assert.That(result.Value, Is.EqualTo(GearStatus.Available));
+        Assert.That(_tent.Status, Is.EqualTo(GearStatus.Available));
+    }
+
+    /// <summary>Cleaned gear that is also due for maintenance goes to repair.</summary>
+    [Test]
+    public async Task MarkCleanedAsync_MaintenanceDue_GoesToRepair()
+    {
+        UseTent(15);
+        _tent.UpdateStatus(GearStatus.NeedsCleaning);
+
+        await _service.MarkCleanedAsync(3);
+
+        Assert.That(_tent.Status, Is.EqualTo(GearStatus.UnderRepair));
+    }
+
+    /// <summary>Only gear waiting for cleaning can be marked cleaned.</summary>
+    [Test]
+    public async Task MarkCleanedAsync_NotDirty_Fails()
+    {
+        ServiceResult<GearStatus> result = await _service.MarkCleanedAsync(3);
+
+        Assert.That(result.Code, Is.EqualTo("NotDirty"));
+        Assert.That(_tent.Status, Is.EqualTo(GearStatus.Available));
+    }
 }

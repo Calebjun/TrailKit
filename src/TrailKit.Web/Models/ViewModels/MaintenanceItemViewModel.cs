@@ -43,6 +43,9 @@ public class MaintenanceItemViewModel
     /// <summary>Rentals past the threshold. Used to put the most overused items first.</summary>
     public int UsesPastThreshold { get; set; }
 
+    /// <summary>The gear's current status, such as Available or NeedsCleaning.</summary>
+    public GearStatus Status { get; set; }
+
     /// <summary>How much of the threshold is used, from 0 to 100, for the progress bar.</summary>
     public int PercentUsed => Threshold <= 0 ? 0 : Math.Min(100, UseCount * 100 / Threshold);
 }

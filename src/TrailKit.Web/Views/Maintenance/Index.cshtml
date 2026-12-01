@@ -115,7 +115,13 @@
                                         break;
                                 }
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
+                                @if (item.Status == GearStatus.NeedsCleaning)
+                                {
+                                    <form asp-action="MarkCleaned" asp-route-id="@item.GearId" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">Mark cleaned</button>
+                                    </form>
+                                }
                                 <a asp-action="Log" asp-route-id="@item.GearId"
                                    class="btn btn-sm @(item.AlertLevel == MaintenanceAlertLevel.Due ? "btn-primary" : "btn-outline-primary")">
                                     Log service

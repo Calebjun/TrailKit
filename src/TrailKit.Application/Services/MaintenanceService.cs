@@ -40,6 +40,14 @@ public interface IMaintenanceService
     /// <param name="gearId">The gear item.</param>
     /// <returns>The history, newest first. Empty when the item has never been serviced.</returns>
     Task<MaintenanceHistoryDto> GetHistoryAsync(int gearId);
+
+    /// <summary>
+    /// Marks gear that came back dirty as cleaned. It goes back on the shelf,
+    /// or to repair when it has also reached its maintenance threshold.
+    /// </summary>
+    /// <param name="gearId">The gear item that was cleaned.</param>
+    /// <returns>The gear's new status, or a failure explaining why it could not be marked cleaned.</returns>
+    Task<ServiceResult<GearStatus>> MarkCleanedAsync(int gearId);
 }
 
 /// <summary>
@@ -161,6 +169,31 @@ public class MaintenanceService : IMaintenanceService
                 .ToList(),
             TotalCost = records.Sum(r => r.Cost)
         };
+    }
+
+    /// <inheritdoc />
+    public async Task<ServiceResult<GearStatus>> MarkCleanedAsync(int gearId)
+    {
+        Gear? gear = await _gearRepository.GetGearByIdAsync(gearId);
+        if (gear == null)
+        {
+            return ServiceResult<GearStatus>.Fail($"Gear item #{gearId} was not found.", "GearMissing");
+        }
+
+        if (gear.Status != GearStatus.NeedsCleaning)
+        {
+            return ServiceResult<GearStatus>.Fail($"{gear.Name} ({gear.SerialNumber}) is not waiting for cleaning. Its status is {gear.Status}.", "NotDirty");
+        }
+
+        // Clean gear that is also due for maintenance goes to repair, not back to customers.
+        GearStatus next = _monitor.IsDue(gear.UseCount, gear.GetGearPolicy().MaintenanceThreshold)
+            ? GearStatus.UnderRepair
+            : GearStatus.Available;
+
+        gear.UpdateStatus(next);
+        await _gearRepository.SaveChangesAsync();
+
+        return ServiceResult<GearStatus>.Ok(next);
     }
 
     /// <summary>
