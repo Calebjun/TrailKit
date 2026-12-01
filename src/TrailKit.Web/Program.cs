@@ -39,6 +39,7 @@ builder.Services.AddScoped<IRentalQueryRepository, EfRentalQueryRepository>();
 builder.Services.AddScoped<IGearRepository, GearRepository>();
 builder.Services.AddScoped<GearCatalogService>();
 builder.Services.AddSingleton<GearRateCalculator>();
+
 // Layan:  reservation service / repositories
 builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 // Caleb:  rental service / repositories

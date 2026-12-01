@@ -1,0 +1,76 @@
+@model TrailKit.Web.Models.GearViewModels.CreateTentViewModel
+
+@{
+    ViewData["Title"] = "Add New Tent";
+}
+
+<h1>Add New Tent</h1>
+
+<form asp-action="CreateTent" method="post">
+    
+    <div asp-validation-summary="ModelOnly"></div>
+    
+    <div>
+        <label asp-for="SerialNumber">Serial Number</label>
+        <input asp-for="SerialNumber" placeholder="e.g. T-12345" />
+        <span asp-validation-for="SerialNumber"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" placeholder="e.g. Coleman Skydome" />
+        <span asp-validation-for="Name"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Description">Description</label>
+        <textarea asp-for="Description" placeholder="Optional"></textarea>
+    </div>
+    
+    <div>
+        <label asp-for="PurchasePrice">Purchase Price ($)</label>
+        <input asp-for="PurchasePrice" placeholder="e.g. 129.99" />
+        <span asp-validation-for="PurchasePrice"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Lifespan">Lifespan (years)</label>
+        <input asp-for="Lifespan" placeholder="e.g. 3" />
+        <span asp-validation-for="Lifespan"></span>
+    </div>
+    
+    <div>
+        <label asp-for="TentType"></label>
+        
+        <select asp-for="TentType">
+            <option value="">-- Select Tent Type --</option>
+            <option value="Backpacking">Backpacking</option>
+            <option value="Family">Family</option>
+            <option value="Vehicle">Vehicle</option>
+            <option value="Winter">Winter</option>
+            <option value="Hot Stove">Hot Stove</option>
+            <option value="Pop-Up">Pop-Up</option>
+        </select>
+        
+        <span asp-validation-for="TentType"></span>
+    </div>
+    
+    <div>
+        <label asp-for="SleepingCapacity">Sleeping Capacity</label>
+        <input asp-for="SleepingCapacity" placeholder="e.g. 4"/>
+        <span asp-validation-for="SleepingCapacity"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Weight">Weight (lbs)</label>
+        <input asp-for="Weight" placeholder="e.g. 5.5" />
+        <span asp-validation-for="Weight"></span>
+    </div>
+    
+    <button type="submit">Add Tent</button>
+    
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
