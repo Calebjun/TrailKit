@@ -1,0 +1,81 @@
+﻿@* Author: Layan. UC1 Calendar: 7 days for one gear item, booked or free. *@
+@model CalendarViewModel
+@{
+    ViewData["Title"] = "Gear Calendar";
+}
+
+<h1 class="h3 mb-3">Gear Calendar</h1>
+
+@* Pick the gear (GET form: it only reads, so the choice shows in the URL) *@
+<form asp-action="Calendar" method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <select name="gearId" asp-items="Model.GearList" class="form-select">
+            <option value="">-- choose gear --</option>
+        </select>
+    </div>
+    <input type="hidden" name="weekStart" value="@Model.WeekStart.ToString("yyyy-MM-dd")" />
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Show</button>
+    </div>
+</form>
+
+@if (Model.GearId == 0)
+{
+    <p class="text-muted">Choose a gear item to see which days are free.</p>
+}
+else
+{
+    @* The 7 days *@
+    <div class="row g-2 mb-3">
+        @foreach (var day in Model.Days)
+        {
+            <div class="col">
+                @if (day.IsBooked)
+                {
+                    <div class="card text-center border-danger h-100">
+                        <div class="card-body p-2">
+                            <div class="fw-bold">@day.Date.ToString("ddd")</div>
+                            <div>@day.Date.ToString("MMM d")</div>
+                            <span class="badge bg-danger mt-2">Booked</span>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="card text-center border-success h-100">
+                        <div class="card-body p-2">
+                            <div class="fw-bold">@day.Date.ToString("ddd")</div>
+                            <div>@day.Date.ToString("MMM d")</div>
+                            <span class="badge bg-success mt-2">Free</span>
+                            <div class="mt-2">
+                                <a class="btn btn-sm btn-outline-success"
+                                   asp-action="Reserve"
+                                   asp-route-gearId="@Model.GearId"
+                                   asp-route-pickup="@day.Date.ToString("yyyy-MM-dd")"
+                                   asp-route-returnDate="@day.Date.AddDays(1).ToString("yyyy-MM-dd")">
+                                    Reserve
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @* Move one week back or forward *@
+    <div class="d-flex justify-content-between">
+        <a class="btn btn-outline-secondary"
+           asp-action="Calendar"
+           asp-route-gearId="@Model.GearId"
+           asp-route-weekStart="@Model.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")">
+            &laquo; Previous week
+        </a>
+        <a class="btn btn-outline-secondary"
+           asp-action="Calendar"
+           asp-route-gearId="@Model.GearId"
+           asp-route-weekStart="@Model.WeekStart.AddDays(7).ToString("yyyy-MM-dd")">
+            Next week &raquo;
+        </a>
+    </div>
+}

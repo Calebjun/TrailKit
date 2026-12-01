@@ -87,6 +87,32 @@ namespace TrailKit.Web.Controllers
             model.GearList = await BuildGearListAsync();
             return View("Reserve", model);
         }
+
+        // GET /Reservation/Calendar   (UC1: 7 days for one gear item, booked or free)
+        public async Task<IActionResult> Calendar(int? gearId, DateTime? weekStart)
+        {
+            var model = new CalendarViewModel();
+
+            if (weekStart != null)
+            {
+                model.WeekStart = weekStart.Value.Date;
+            }
+
+            // Never show weeks in the past
+            if (model.WeekStart < DateTime.Today)
+            {
+                model.WeekStart = DateTime.Today;
+            }
+
+            if (gearId != null)
+            {
+                model.GearId = gearId.Value;
+                model.Days = _reservationService.GetCalendar(model.GearId, model.WeekStart);
+            }
+
+            model.GearList = await BuildGearListAsync();
+            return View(model);
+        }
         // POST /Reservation/Cancel/5  (UC1 alternate flow: cancel before pickup)
         [HttpPost]
         [ValidateAntiForgeryToken]
