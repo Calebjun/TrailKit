@@ -14,8 +14,10 @@ namespace TrailKit.Tests
     [TestFixture]
     public class LoyaltyAccountTests
     {
+        /// <summary>The loyalty account under test.</summary>
         private LoyaltyAccount _account = null!;
 
+        /// <summary>Runs before every test, so each test starts fresh.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -24,6 +26,7 @@ namespace TrailKit.Tests
 
         // ---- Earning ----
 
+        /// <summary>Earned points go to the balance and the lifetime total.</summary>
         [Test]
         public void Earn_AddsToBalanceAndLifetime()
         {
@@ -33,6 +36,7 @@ namespace TrailKit.Tests
             Assert.That(_account.LifetimePoints, Is.EqualTo(90));
         }
 
+        /// <summary>Earning negative points is not allowed.</summary>
         [Test]
         public void Earn_NegativePoints_Throws()
         {
@@ -41,6 +45,7 @@ namespace TrailKit.Tests
 
         // ---- Tiers ----
 
+        /// <summary>A new account is Bronze and needs 500 points for Silver.</summary>
         [Test]
         public void Tier_NewAccount_IsBronze()
         {
@@ -48,6 +53,7 @@ namespace TrailKit.Tests
             Assert.That(_account.PointsToNextTier, Is.EqualTo(500));
         }
 
+        /// <summary>500 lifetime points give Silver.</summary>
         [Test]
         public void Tier_At500Points_IsSilver()
         {
@@ -57,6 +63,7 @@ namespace TrailKit.Tests
             Assert.That(_account.PointsToNextTier, Is.EqualTo(1000));
         }
 
+        /// <summary>1,500 lifetime points give Gold.</summary>
         [Test]
         public void Tier_At1500Points_IsGold()
         {
@@ -66,6 +73,7 @@ namespace TrailKit.Tests
             Assert.That(_account.PointsToNextTier, Is.EqualTo(0));
         }
 
+        /// <summary>Spending points lowers the balance but keeps the tier.</summary>
         [Test]
         public void Tier_StaysAfterSpending()
         {
@@ -80,6 +88,7 @@ namespace TrailKit.Tests
 
         // ---- Hold and release ----
 
+        /// <summary>Holding points moves them from the balance to on hold.</summary>
         [Test]
         public void HoldPoints_MovesPointsFromBalanceToHeld()
         {
@@ -90,6 +99,7 @@ namespace TrailKit.Tests
             Assert.That(_account.HeldPoints, Is.EqualTo(200));
         }
 
+        /// <summary>You cannot hold more points than the balance.</summary>
         [Test]
         public void HoldPoints_MoreThanBalance_Throws()
         {
@@ -98,6 +108,7 @@ namespace TrailKit.Tests
             Assert.Throws<InvalidOperationException>(() => _account.HoldPoints(200));
         }
 
+        /// <summary>Releasing held points gives them back to the balance.</summary>
         [Test]
         public void ReleaseHeldPoints_GivesPointsBack()
         {
@@ -112,6 +123,7 @@ namespace TrailKit.Tests
 
         // ---- Redeem ----
 
+        /// <summary>Redeeming spends the held points.</summary>
         [Test]
         public void Redeem_RemovesHeldPoints()
         {
@@ -123,6 +135,7 @@ namespace TrailKit.Tests
             Assert.That(_account.Balance, Is.EqualTo(100));
         }
 
+        /// <summary>You can only redeem points that are on hold.</summary>
         [Test]
         public void Redeem_PointsNotOnHold_Throws()
         {

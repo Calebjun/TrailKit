@@ -8,14 +8,31 @@ namespace TrailKit.Application.Dtos.ReservationDTOs
     /// </summary>
     public class ReservationDto
     {
+        /// <summary>The reservation ID.</summary>
         public int Id { get; set; }
+
+        /// <summary>The name of the reserved gear.</summary>
         public string GearName { get; set; } = string.Empty;
+
+        /// <summary>The pickup day.</summary>
         public DateTime PickupDate { get; set; }
+
+        /// <summary>The return day.</summary>
         public DateTime ReturnDate { get; set; }
+
+        /// <summary>The number of rental days.</summary>
         public int Days { get; set; }
+
+        /// <summary>The rental price for all the days.</summary>
         public decimal RentalPrice { get; set; }
+
+        /// <summary>The deposit paid at pickup.</summary>
         public decimal DepositAmount { get; set; }
+
+        /// <summary>The status as text: Pending, Fulfilled or Cancelled.</summary>
         public string Status { get; set; } = string.Empty;
+
+        /// <summary>True if the customer can still cancel (only Pending reservations).</summary>
         public bool CanCancel { get; set; }
     }
 }

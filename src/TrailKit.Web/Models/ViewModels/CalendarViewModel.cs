@@ -11,16 +11,16 @@ namespace TrailKit.Web.Models.ViewModels
     /// </summary>
     public class CalendarViewModel
     {
-        // The gear the customer picked (0 = nothing picked yet)
+        /// <summary>The gear the customer picked (0 = nothing picked yet).</summary>
         public int GearId { get; set; }
 
-        // The first day of the week shown
+        /// <summary>The first day of the week shown.</summary>
         public DateTime WeekStart { get; set; } = DateTime.Today;
 
-        // The gear dropdown
+        /// <summary>The options for the gear dropdown.</summary>
         public List<SelectListItem> GearList { get; set; } = new List<SelectListItem>();
 
-        // The 7 days, each booked or free
+        /// <summary>The 7 days, each booked or free.</summary>
         public List<CalendarDayDto> Days { get; set; } = new List<CalendarDayDto>();
     }
 }

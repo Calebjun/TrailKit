@@ -1,8 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-//Author: Layan
-// Purpose:The result of checking a reservation: price and deposit, or why it is blocked (UC1).
+﻿// Author: Layan
+// Purpose: The result of checking a reservation: price and deposit, or why it is blocked (UC1).
+
 namespace TrailKit.Application.Dtos.ReservationDTOs
 {
     /// <summary>
@@ -10,20 +8,34 @@ namespace TrailKit.Application.Dtos.ReservationDTOs
     /// </summary>
     public class ReservationCheckDto
     {
+        /// <summary>True if the reservation passed every check.</summary>
         public bool IsAllowed { get; set; }
+
+        /// <summary>Why the reservation is blocked, or null when it is allowed.</summary>
         public string? Message { get; set; }
 
+        /// <summary>The name of the chosen gear.</summary>
         public string GearName { get; set; } = string.Empty;
+
+        /// <summary>The number of rental days.</summary>
         public int Days { get; set; }
+
+        /// <summary>The rental price: daily rate times days.</summary>
         public decimal RentalPrice { get; set; }
+
+        /// <summary>The deposit for this gear type.</summary>
         public decimal DepositAmount { get; set; }
 
-        //next free dates for the same item
+        /// <summary>Suggestion: the next free pickup day for the same gear.</summary>
         public DateTime? NextFreePickup { get; set; }
+
+        /// <summary>Suggestion: the return day that goes with NextFreePickup.</summary>
         public DateTime? NextFreeReturn { get; set; }
 
-        //a free item of the same type
+        /// <summary>Suggestion: the ID of a free gear item of the same type.</summary>
         public int? OtherGearId { get; set; }
+
+        /// <summary>Suggestion: the name of that free gear item.</summary>
         public string? OtherGearName { get; set; }
     }
 }

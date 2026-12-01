@@ -17,15 +17,25 @@ namespace TrailKit.Web.Controllers.Api
     [Authorize(Roles = "Customer")]
     public class ReservationsApiController : ControllerBase
     {
+        /// <summary>The UC1 business logic.</summary>
         private readonly IReservationService _reservationService;
 
+        /// <summary>
+        /// Creates the controller.
+        /// </summary>
+        /// <param name="reservationService">The UC1 business logic.</param>
         public ReservationsApiController(IReservationService reservationService)
         {
             _reservationService = reservationService;
         }
 
-        // GET api/reservations/calendar/3?weekStart=2026-12-08
-        // 7 days for one gear item, booked or free
+        /// <summary>
+        /// GET api/reservations/calendar/3?weekStart=2026-12-08: 7 days for one gear item, booked or free.
+        /// Weeks in the past start at today.
+        /// </summary>
+        /// <param name="gearId">The gear ID.</param>
+        /// <param name="weekStart">Optional first day of the week.</param>
+        /// <returns>JSON list of 7 days.</returns>
         [HttpGet("calendar/{gearId:int}")]
         public ActionResult<List<CalendarDayDto>> GetCalendar(int gearId, [FromQuery] DateTime? weekStart)
         {
@@ -39,8 +49,10 @@ namespace TrailKit.Web.Controllers.Api
             return Ok(_reservationService.GetCalendar(gearId, start));
         }
 
-        // GET api/reservations/mine
-        // The signed-in customer's reservations
+        /// <summary>
+        /// GET api/reservations/mine: the signed-in customer's reservations.
+        /// </summary>
+        /// <returns>JSON list of reservations.</returns>
         [HttpGet("mine")]
         public ActionResult<List<ReservationDto>> GetMine()
         {

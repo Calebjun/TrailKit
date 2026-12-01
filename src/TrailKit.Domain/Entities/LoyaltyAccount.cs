@@ -11,18 +11,31 @@ namespace TrailKit.Domain.Entities
     /// </summary>
     public class LoyaltyAccount
     {
+        /// <summary>Lifetime points needed for the Silver tier.</summary>
         public const int SilverPoints = 500;
+
+        /// <summary>Lifetime points needed for the Gold tier.</summary>
         public const int GoldPoints = 1500;
 
+        /// <summary>Points the customer can spend now.</summary>
         private int _balance;
+
+        /// <summary>Points set aside for a reservation that is not picked up yet.</summary>
         private int _heldPoints;
+
+        /// <summary>Every point ever earned. Spending does not lower it.</summary>
         private int _lifetimePoints;
 
+        /// <summary>The primary key of the account.</summary>
         [Key]
         public int Id { get; set; }
 
+        /// <summary>The customer who owns the account.</summary>
         public int CustomerId { get; set; }
 
+        /// <summary>
+        /// Points the customer can spend now. It can't be negative.
+        /// </summary>
         public int Balance
         {
             get { return _balance; }
@@ -36,6 +49,9 @@ namespace TrailKit.Domain.Entities
             }
         }
 
+        /// <summary>
+        /// Points on hold for a reservation. It can't be negative.
+        /// </summary>
         public int HeldPoints
         {
             get { return _heldPoints; }
@@ -49,6 +65,9 @@ namespace TrailKit.Domain.Entities
             }
         }
 
+        /// <summary>
+        /// Every point ever earned, used for the tier. It can't be negative.
+        /// </summary>
         public int LifetimePoints
         {
             get { return _lifetimePoints; }
@@ -62,6 +81,9 @@ namespace TrailKit.Domain.Entities
             }
         }
 
+        /// <summary>
+        /// The tier, worked out from the lifetime points: Bronze, Silver or Gold.
+        /// </summary>
         public LoyaltyTier Tier
         {
             get
@@ -81,6 +103,9 @@ namespace TrailKit.Domain.Entities
             }
         }
 
+        /// <summary>
+        /// How many more lifetime points are needed for the next tier (0 for Gold).
+        /// </summary>
         public int PointsToNextTier
         {
             get
@@ -99,6 +124,10 @@ namespace TrailKit.Domain.Entities
             }
         }
 
+        /// <summary>
+        /// Adds earned points to the balance and to the lifetime total.
+        /// </summary>
+        /// <param name="points">The points earned.</param>
         public void Earn(int points)
         {
             if (points < 0)
@@ -109,6 +138,10 @@ namespace TrailKit.Domain.Entities
             LifetimePoints += points;
         }
 
+        /// <summary>
+        /// Moves points from the balance to on hold, when the customer uses them on a reservation.
+        /// </summary>
+        /// <param name="points">The points to hold.</param>
         public void HoldPoints(int points)
         {
             if (points <= 0)
@@ -123,6 +156,10 @@ namespace TrailKit.Domain.Entities
             HeldPoints += points;
         }
 
+        /// <summary>
+        /// Gives held points back to the balance, when the reservation is cancelled.
+        /// </summary>
+        /// <param name="points">The points to give back.</param>
         public void ReleaseHeldPoints(int points)
         {
             if (points <= 0)
@@ -137,6 +174,10 @@ namespace TrailKit.Domain.Entities
             Balance += points;
         }
 
+        /// <summary>
+        /// Spends held points for good, when the gear is picked up.
+        /// </summary>
+        /// <param name="points">The points to spend.</param>
         public void Redeem(int points)
         {
             if (points <= 0 || points > HeldPoints)

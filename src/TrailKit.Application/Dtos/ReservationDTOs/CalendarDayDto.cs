@@ -1,5 +1,5 @@
 ﻿// Author: Layan
-// Purpose: One day of the Availability Calendar (UC1 step 2).
+// Purpose: One day of the gear calendar (UC1).
 
 namespace TrailKit.Application.Dtos.ReservationDTOs
 {
@@ -8,7 +8,10 @@ namespace TrailKit.Application.Dtos.ReservationDTOs
     /// </summary>
     public class CalendarDayDto
     {
+        /// <summary>The day.</summary>
         public DateTime Date { get; set; }
+
+        /// <summary>True if the gear is reserved or rented on this day.</summary>
         public bool IsBooked { get; set; }
     }
 }

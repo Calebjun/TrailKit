@@ -17,12 +17,58 @@ namespace TrailKit.Application.Services
     /// </summary>
     public interface IReservationService
     {
+        /// <summary>
+        /// Gets the gear a customer can reserve (everything that is not retired).
+        /// </summary>
+        /// <returns>The reservable gear items.</returns>
         Task<List<Gear>> GetReservableGearAsync();
+
+        /// <summary>
+        /// Gets 7 days for one gear item, each booked or free.
+        /// </summary>
+        /// <param name="gearId">The gear ID.</param>
+        /// <param name="weekStart">The first day to show.</param>
+        /// <returns>The 7 calendar days.</returns>
         List<CalendarDayDto> GetCalendar(int gearId, DateTime weekStart);
+
+        /// <summary>
+        /// Checks if a reservation is allowed and works out the price and deposit. Nothing is saved.
+        /// </summary>
+        /// <param name="customerId">The signed-in customer.</param>
+        /// <param name="input">The gear and dates the customer chose.</param>
+        /// <returns>The price and deposit, or why it is blocked plus suggestions.</returns>
         Task<ReservationCheckDto> CheckAsync(int customerId, ReservationInputDto input);
+
+        /// <summary>
+        /// Checks the reservation again and saves it as Pending.
+        /// </summary>
+        /// <param name="customerId">The signed-in customer.</param>
+        /// <param name="input">The gear and dates the customer chose.</param>
+        /// <returns>The saved reservation, or the reason it failed.</returns>
         Task<ServiceResult<ReservationDto>> ReserveAsync(int customerId, ReservationInputDto input);
+
+        /// <summary>
+        /// Gets all reservations of a customer for the My Reservations page.
+        /// </summary>
+        /// <param name="customerId">The signed-in customer.</param>
+        /// <returns>The customer's reservations.</returns>
         List<ReservationDto> GetMyReservations(int customerId);
+
+        /// <summary>
+        /// Cancels a Pending reservation that belongs to the customer.
+        /// </summary>
+        /// <param name="customerId">The signed-in customer.</param>
+        /// <param name="reservationId">The reservation to cancel.</param>
+        /// <returns>Success, or the reason it failed.</returns>
         ServiceResult Cancel(int customerId, int reservationId);
+
+        /// <summary>
+        /// Checks if a gear item is reserved or rented on any day from start to end.
+        /// </summary>
+        /// <param name="gearId">The gear ID.</param>
+        /// <param name="start">The first day.</param>
+        /// <param name="end">The last day.</param>
+        /// <returns>True if any day is taken.</returns>
         bool IsBooked(int gearId, DateTime start, DateTime end);
     }
 
@@ -31,13 +77,28 @@ namespace TrailKit.Application.Services
     /// </summary>
     public class ReservationService : IReservationService
     {
-        private const int SuggestionSearchDays = 60;   // how far ahead to look for free dates
+        /// <summary>How many days ahead to look for free dates to suggest.</summary>
+        private const int SuggestionSearchDays = 60;
 
+        /// <summary>Reservation data access (Layan).</summary>
         private readonly IReservationRepository _reservationRepository;
-        private readonly IGearRepository _gearRepository;      // Alison (UC2)
-        private readonly ICustomerService _customerService;    // Utsah (UC4)
+
+        /// <summary>Gear data access (Alison, UC2).</summary>
+        private readonly IGearRepository _gearRepository;
+
+        /// <summary>Customer standing check (Utsah, UC4).</summary>
+        private readonly ICustomerService _customerService;
+
+        /// <summary>The maximum rental days rule.</summary>
         private readonly RentalPeriodRule _periodRule;
 
+        /// <summary>
+        /// Creates the service. ASP.NET Core passes in every dependency (dependency injection).
+        /// </summary>
+        /// <param name="reservationRepository">Reservation data access.</param>
+        /// <param name="gearRepository">Gear data access.</param>
+        /// <param name="customerService">Customer standing check.</param>
+        /// <param name="periodRule">The maximum rental days rule.</param>
         public ReservationService(IReservationRepository reservationRepository, IGearRepository gearRepository,
                                   ICustomerService customerService, RentalPeriodRule periodRule)
         {
@@ -47,7 +108,10 @@ namespace TrailKit.Application.Services
             _periodRule = periodRule;
         }
 
-        //  the items a customer can choose from (not retired)
+        /// <summary>
+        /// Gets the gear a customer can reserve (everything that is not retired).
+        /// </summary>
+        /// <returns>The reservable gear items.</returns>
         public async Task<List<Gear>> GetReservableGearAsync()
         {
             var list = new List<Gear>();
@@ -63,7 +127,12 @@ namespace TrailKit.Application.Services
             return list;
         }
 
-        //  7 days starting at weekStart, each booked or free
+        /// <summary>
+        /// Gets 7 days starting at weekStart, each booked or free.
+        /// </summary>
+        /// <param name="gearId">The gear ID.</param>
+        /// <param name="weekStart">The first day to show.</param>
+        /// <returns>The 7 calendar days.</returns>
         public List<CalendarDayDto> GetCalendar(int gearId, DateTime weekStart)
         {
             var days = new List<CalendarDayDto>();
@@ -77,7 +146,13 @@ namespace TrailKit.Application.Services
             return days;
         }
 
-        //  Nothing is saved here.
+        /// <summary>
+        /// Checks the dates, the gear, the customer's standing, overlaps and the maximum days,
+        /// then works out the price and deposit. Nothing is saved here.
+        /// </summary>
+        /// <param name="customerId">The signed-in customer.</param>
+        /// <param name="input">The gear and dates the customer chose.</param>
+        /// <returns>The price and deposit, or why it is blocked plus suggestions.</returns>
         public async Task<ReservationCheckDto> CheckAsync(int customerId, ReservationInputDto input)
         {
             var check = new ReservationCheckDto();
@@ -102,7 +177,7 @@ namespace TrailKit.Application.Services
             }
             check.GearName = gear.Name;
 
-            //  standing must be Good (Utsah's UC4 rule): show the reason.
+            // Standing must be Good (Utsah's UC4 rule): show the reason if not
             ServiceResult standing = await _customerService.CanReserveAsync(customerId);
             if (!standing.Success)
             {
@@ -110,7 +185,7 @@ namespace TrailKit.Application.Services
                 return check;
             }
 
-            //  overlap with other reservations and active rentals. suggest alternatives.
+            // Overlap with other reservations and active rentals: suggest alternatives
             if (IsBooked(gear.Id, input.PickupDate, input.ReturnDate))
             {
                 check.Message = "Those dates are already taken for " + gear.Name + ".";
@@ -118,7 +193,7 @@ namespace TrailKit.Application.Services
                 return check;
             }
 
-            //  maximum rental days for this gear type
+            // Maximum rental days for this gear type
             int days = (input.ReturnDate.Date - input.PickupDate.Date).Days;
             if (!_periodRule.IsWithinLimit(gear, days))
             {
@@ -126,7 +201,7 @@ namespace TrailKit.Application.Services
                 return check;
             }
 
-            //  rental price and deposit
+            // Rental price and deposit
             check.Days = days;
             check.RentalPrice = gear.DailyRate * days;
             check.DepositAmount = gear.GetGearPolicy().DepositAmount;
@@ -134,7 +209,12 @@ namespace TrailKit.Application.Services
             return check;
         }
 
-        //  the customer confirms -> save as Pending
+        /// <summary>
+        /// The customer confirms: checks everything again, then saves the reservation as Pending.
+        /// </summary>
+        /// <param name="customerId">The signed-in customer.</param>
+        /// <param name="input">The gear and dates the customer chose.</param>
+        /// <returns>The saved reservation, or the reason it failed.</returns>
         public async Task<ServiceResult<ReservationDto>> ReserveAsync(int customerId, ReservationInputDto input)
         {
             // Run every check again: the dates may have been taken since the customer saw the price
@@ -161,7 +241,11 @@ namespace TrailKit.Application.Services
             return ServiceResult<ReservationDto>.Ok(dto);
         }
 
-        // My Reservations page
+        /// <summary>
+        /// Gets all reservations of a customer for the My Reservations page.
+        /// </summary>
+        /// <param name="customerId">The signed-in customer.</param>
+        /// <returns>The customer's reservations.</returns>
         public List<ReservationDto> GetMyReservations(int customerId)
         {
             var list = new List<ReservationDto>();
@@ -174,7 +258,12 @@ namespace TrailKit.Application.Services
             return list;
         }
 
-        //  alternate flow: the customer cancels a Pending reservation before pickup
+        /// <summary>
+        /// The customer cancels a Pending reservation before pickup.
+        /// </summary>
+        /// <param name="customerId">The signed-in customer.</param>
+        /// <param name="reservationId">The reservation to cancel.</param>
+        /// <returns>Success, or the reason it failed.</returns>
         public ServiceResult Cancel(int customerId, int reservationId)
         {
             Reservation? reservation = _reservationRepository.GetReservation(reservationId);
@@ -184,7 +273,7 @@ namespace TrailKit.Application.Services
                 return ServiceResult.Fail("Reservation not found.");
             }
 
-            //  only a Pending reservation can be cancelled
+            // Only a Pending reservation can be cancelled
             if (reservation.Status != ReservationStatus.Pending)
             {
                 return ServiceResult.Fail("Only a Pending reservation can be cancelled.");
@@ -195,7 +284,13 @@ namespace TrailKit.Application.Services
             return ServiceResult.Ok();
         }
 
-        //  is the item taken on any day from start to end?
+        /// <summary>
+        /// Checks if a gear item is reserved or rented on any day from start to end.
+        /// </summary>
+        /// <param name="gearId">The gear ID.</param>
+        /// <param name="start">The first day.</param>
+        /// <param name="end">The last day.</param>
+        /// <returns>True if any day is taken.</returns>
         public bool IsBooked(int gearId, DateTime start, DateTime end)
         {
             foreach (Reservation reservation in _reservationRepository.GetPendingReservationsForGear(gearId))
@@ -220,7 +315,13 @@ namespace TrailKit.Application.Services
             return false;
         }
 
-        //  the next free dates for the same item, and a free item of the same type
+        /// <summary>
+        /// Adds suggestions when the dates are taken: the next free dates for the same item,
+        /// and a free item of the same type on the same dates.
+        /// </summary>
+        /// <param name="check">The check result to add the suggestions to.</param>
+        /// <param name="gear">The gear the customer chose.</param>
+        /// <param name="input">The dates the customer chose.</param>
         private async Task AddSuggestionsAsync(ReservationCheckDto check, Gear gear, ReservationInputDto input)
         {
             int days = (input.ReturnDate.Date - input.PickupDate.Date).Days;
@@ -251,7 +352,11 @@ namespace TrailKit.Application.Services
             }
         }
 
-        // Entity -> DTO (mapped by hand)
+        /// <summary>
+        /// Copies a reservation entity into a DTO for the pages (mapped by hand).
+        /// </summary>
+        /// <param name="reservation">The reservation entity.</param>
+        /// <returns>The reservation DTO.</returns>
         private ReservationDto ToDto(Reservation reservation)
         {
             return new ReservationDto
