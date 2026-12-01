@@ -32,6 +32,7 @@ public class ManageGearController : Controller
         return View(gear);
     }
     
+    
     #region Create Gear Type Selection
 
     /// <summary>
@@ -227,6 +228,28 @@ public class ManageGearController : Controller
             return View(model);
         }
     }
+    #endregion
+    
+    #region Gear Details for Management
+    
+    /// <summary>
+    /// GET: /ManageGear/Details/[id]
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Details(
+        int id, CancellationToken cancellationToken)
+    {
+        var gear = await _gearCatalogService.GetGearForManagementByIdAsync(
+            id, cancellationToken);
+
+        if (gear is null)
+        {
+            return NotFound();
+        }
+        
+        return View(gear);
+    }
+    
     #endregion
     
     #region Edit Gear
