@@ -37,6 +37,7 @@ builder.Services.AddScoped<IRentalQueryRepository, EfRentalQueryRepository>();
 // Alison: catalog service / repositories
 // Layan:  reservation service / repositories
 builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 // Caleb:  rental service / repositories
 builder.Services.AddScoped<IRentalRepository, RentalRepository>();
 builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
