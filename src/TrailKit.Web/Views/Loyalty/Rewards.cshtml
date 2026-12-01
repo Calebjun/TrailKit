@@ -1,0 +1,96 @@
+﻿@* Author: Layan. UC7 Rewards: the customer's points, tier and what the points are worth. *@
+@model TrailKit.Application.Dtos.LoyaltyDTOs.RewardsDto
+@{
+    ViewData["Title"] = "My Rewards";
+
+    // Progress bar towards the next tier (Silver at 500, Gold at 1,500 lifetime points)
+    string nextTier = "";
+    int percent = 100;
+
+    if (Model.Tier == "Bronze")
+    {
+        nextTier = "Silver";
+        percent = Model.LifetimePoints * 100 / 500;
+    }
+    else if (Model.Tier == "Silver")
+    {
+        nextTier = "Gold";
+        percent = (Model.LifetimePoints - 500) * 100 / 1000;
+    }
+
+    // Colour of the tier badge
+    string badge = "bg-secondary";
+    if (Model.Tier == "Silver")
+    {
+        badge = "bg-info text-dark";
+    }
+    else if (Model.Tier == "Gold")
+    {
+        badge = "bg-warning text-dark";
+    }
+}
+
+<h1 class="h3 mb-3">My Rewards</h1>
+
+<div class="row g-3 mb-4">
+    @* Points to spend *@
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="text-muted">Points to spend</div>
+                <div class="display-6">@Model.Balance</div>
+                <div class="text-success">Worth $@Model.BalanceValue.ToString("0.00") off</div>
+            </div>
+        </div>
+    </div>
+
+    @* Tier *@
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="text-muted">Tier</div>
+                <div class="display-6"><span class="badge @badge">@Model.Tier</span></div>
+                <div class="text-muted">@Model.LifetimePoints lifetime points</div>
+            </div>
+        </div>
+    </div>
+
+    @* On hold *@
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="text-muted">On hold for reservations</div>
+                <div class="display-6">@Model.HeldPoints</div>
+                <div class="text-muted">Used at pickup, given back if cancelled</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Progress to the next tier *@
+<div class="card mb-4">
+    <div class="card-body">
+        @if (Model.Tier == "Gold")
+        {
+            <p class="mb-0">You reached <strong>Gold</strong>, the top tier.</p>
+        }
+        else
+        {
+            <p class="mb-2"><strong>@Model.PointsToNextTier</strong> more points to reach <strong>@nextTier</strong>.</p>
+            <div class="progress" role="progressbar" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-success" style="width: @percent%">@percent%</div>
+            </div>
+        }
+    </div>
+</div>
+
+@* How it works *@
+<div class="card">
+    <div class="card-header">How points work</div>
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item">Earn <strong>1 point per $1</strong> of rental fees when you return gear on time.</li>
+        <li class="list-group-item">Late returns earn no points.</li>
+        <li class="list-group-item">Use points in blocks of <strong>100 = $5 off</strong> a rental. The price never goes below $0.</li>
+        <li class="list-group-item">Tiers: <strong>Bronze</strong>, <strong>Silver</strong> at 500 lifetime points, <strong>Gold</strong> at 1,500.</li>
+    </ul>
+</div>
