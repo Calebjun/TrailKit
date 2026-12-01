@@ -26,6 +26,14 @@
                         @if (User.IsInRole("Customer"))
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="Customers" asp-action="MyAccount">My Account</a></li>
+                            @* Layan: UC1 Reserve Gear link *@
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reservation" asp-action="Reserve">Reserve Gear</a></li>
+                            @* Layan: UC1 Gear Calendar link *@
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reservation" asp-action="Calendar">Gear Calendar</a></li>
+                            @* Layan: UC1 My Reservations link *@
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reservation" asp-action="MyReservations">My Reservations</a></li>
+                            @* Layan: UC7 Rewards link *@
+                            <li class="nav-item"><a class="nav-link" asp-controller="Loyalty" asp-action="Rewards">Rewards</a></li>
                         }
                         @if (User.IsInRole("Manager"))
                         {

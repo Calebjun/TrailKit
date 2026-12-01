@@ -41,6 +41,11 @@ public class TrailKitDbContext : DbContext
     /// <summary>All reservations: Pending, Fulfilled and Cancelled.</summary>
     public DbSet<Reservation> Reservations => Set<Reservation>();
 
+    // ---- Layan: UC7 Loyalty Points ----
+
+    /// <summary>One loyalty account per customer: balance, held points and lifetime points.</summary>
+    public DbSet<LoyaltyAccount> LoyaltyAccounts => Set<LoyaltyAccount>();
+
     /// <summary>Stores decimals as SQLite REAL so queries can sum, sort and compare money.</summary>
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -169,6 +174,27 @@ public class TrailKitDbContext : DbContext
                     .WithMany()
                     .HasForeignKey(r => r.ReservationId)
                     .OnDelete(DeleteBehavior.SetNull);
+
+        // ---- Layan: UC7 Loyalty Points ----
+
+        modelBuilder.Entity<LoyaltyAccount>(entity =>
+        {
+            entity.ToTable("LoyaltyAccounts");
+            entity.HasKey(a => a.Id);
+
+            // One account per customer
+            entity.HasIndex(a => a.CustomerId).IsUnique();
+
+            // Every account belongs to one customer
+            entity.HasOne<Customer>()
+                  .WithMany()
+                  .HasForeignKey(a => a.CustomerId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            // Tier and PointsToNextTier are calculated, not stored
+            entity.Ignore(a => a.Tier);
+            entity.Ignore(a => a.PointsToNextTier);
+        });
         
         // ---- Alison: UC2 Gear Catalog ----
         

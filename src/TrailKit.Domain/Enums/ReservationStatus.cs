@@ -1,21 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-//Author : Layan
-// Purpose : The current status of a reservation.
-
-
+﻿// Author: Layan
+// Purpose: The current status of a reservation (UC1).
 
 namespace TrailKit.Domain.Enums
 {
-
     /// <summary>
     /// Represents the current status of a reservation.
     /// </summary>
     public enum ReservationStatus
     {
-        Pending,    // booked by the customer, waiting for pickup
-        Fulfilled,  // customer picked up the gear, a rental was created (UC3)
-        Cancelled   // customer cancelled before pickup
+        /// <summary>Booked by the customer, waiting for pickup.</summary>
+        Pending,
+
+        /// <summary>The customer picked up the gear and a rental was created (UC3).</summary>
+        Fulfilled,
+
+        /// <summary>The customer cancelled before pickup.</summary>
+        Cancelled
     }
 }
