@@ -64,7 +64,7 @@ public class CustomersController : Controller
         }
 
         await SignInAsync(result.Value!);
-        return RedirectToAction("Index", "Catalog"); // Alison's controller
+        return RedirectToAction("Index", "GearCatalog"); // Alison's controller
     }
 
     /// <summary>Shows the login form.</summary>
@@ -97,7 +97,7 @@ public class CustomersController : Controller
             return Redirect(model.ReturnUrl);
         }
         return customer.Role == UserRole.Customer
-            ? RedirectToAction("Index", "Catalog")
+            ? RedirectToAction("Index", "GearCatalog")
             : RedirectToAction("Index", "Home");
     }
 

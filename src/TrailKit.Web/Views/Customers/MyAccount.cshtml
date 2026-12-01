@@ -27,7 +27,7 @@ else
     <div class="tab-pane fade show active" id="active">
         @if (!Model.ActiveRentals.Any())
         {
-            <p class="text-muted">You have no gear out right now. <a asp-controller="Catalog" asp-action="Index">Browse the catalog</a>.</p>
+            <p class="text-muted">You have no gear out right now. <a asp-controller="GearCatalog" asp-action="Index">Browse the catalog</a>.</p>
         }
         else
         {
