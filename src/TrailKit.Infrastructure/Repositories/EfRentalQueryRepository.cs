@@ -10,7 +10,7 @@ using TrailKit.Application.Interfaces;
 namespace TrailKit.Infrastructure.Repositories;
 
 /// <summary>
-/// Reads rentals and deposits from the database for Utsah's CustomerService.
+/// Reads rentals, deposits and gear names from the database for Utsah's CustomerService.
 /// Implements his IRentalQueryRepository, so his code works unchanged.
 /// </summary>
 public class EfRentalQueryRepository : IRentalQueryRepository
@@ -39,6 +39,12 @@ public class EfRentalQueryRepository : IRentalQueryRepository
             .Where(d => rentalIds.Contains(d.RentalId))
             .ToDictionaryAsync(d => d.RentalId);
 
+        // Load the names of every gear item this customer rented in one query, keyed by gear id.
+        List<int> gearIds = rentals.Select(r => r.GearId).Distinct().ToList();
+        Dictionary<int, string> gearNames = await _context.Gear
+            .Where(g => gearIds.Contains(g.Id))
+            .ToDictionaryAsync(g => g.Id, g => g.Name + " (" + g.SerialNumber + ")");
+
         var records = new List<RentalRecord>();
 
         foreach (Rental rental in rentals)
@@ -47,8 +53,8 @@ public class EfRentalQueryRepository : IRentalQueryRepository
 
             records.Add(new RentalRecord
             {
-                // Shows the gear id until Alison maps Gear. Then this becomes the gear's name.
-                GearName = $"Gear #{rental.GearId}",
+                // The foreign key means the gear always exists; the fallback only guards against odd test data.
+                GearName = gearNames.TryGetValue(rental.GearId, out string? name) ? name : $"Gear #{rental.GearId}",
                 PickedUpOn = rental.PickedUpOn,
                 DueDate = rental.DueDate,
                 ReturnedOn = rental.ReturnedOn,

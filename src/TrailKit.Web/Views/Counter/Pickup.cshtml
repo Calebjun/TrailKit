@@ -108,3 +108,51 @@
         </div>
     }
 </div>
+<div class="card mt-4">
+    <div class="card-header">Out now</div>
+
+    @if (Model.ActiveRentals.Count == 0)
+    {
+        <div class="card-body text-muted">No rentals are out.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Rental #</th>
+                        <th>Customer</th>
+                        <th>Gear</th>
+                        <th>Serial</th>
+                        <th>Due back</th>
+                        <th class="text-end">Deposit</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (ActiveRentalDto rental in Model.ActiveRentals)
+                    {
+                        <tr>
+                            <td>@rental.RentalId</td>
+                            <td>@rental.CustomerName</td>
+                            <td>@rental.GearName</td>
+                            <td><code>@rental.GearSerial</code></td>
+                            <td>
+                                @rental.DueDate.ToString("MMM d")
+                                @if (rental.DueDate.Date < DateTime.Today)
+                                {
+                                    <span class="badge text-bg-danger ms-1">Overdue</span>
+                                }
+                            </td>
+                            <td class="text-end">$@rental.DepositAmount.ToString("0.00")</td>
+                            <td class="text-end">
+                                <a asp-action="Return" asp-route-id="@rental.RentalId" class="btn btn-sm btn-outline-primary">Return</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

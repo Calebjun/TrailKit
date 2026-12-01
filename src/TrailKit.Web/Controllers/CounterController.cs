@@ -3,42 +3,45 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TrailKit.Domain.Enums;
+using TrailKit.Application.Dtos;
+using TrailKit.Application.Services;
 using TrailKit.Web.Models.ViewModels;
 
 namespace TrailKit.Web.Controllers;
 
 /// <summary>
 /// Pages counter staff use to hand gear out and take it back.
-/// TEMPORARY: reads made-up sample data until the gear and reservation tables exist.
-/// Each sample method is replaced by a RentalService call later; the views stay the same.
+/// All business rules live in RentalService; this controller only moves data between it and the views.
 /// </summary>
 [Authorize(Roles = "CounterStaff,Manager")]
 public class CounterController : Controller
 {
+    /// <summary>UC3 business logic.</summary>
+    private readonly IRentalService _rentalService;
+
+    /// <summary>Creates the controller.</summary>
+    /// <param name="rentalService">UC3 business logic, injected by Program.cs.</param>
+    public CounterController(IRentalService rentalService)
+    {
+        _rentalService = rentalService;
+    }
+
     /// <summary>
-    /// Shows the Pickup Desk: today's reservations, optionally filtered by a search.
+    /// Shows the Pickup Desk: today's reservations, optionally filtered by a search,
+    /// and the rentals that are out.
     /// </summary>
     /// <param name="search">A customer name or reservation number to filter by.</param>
     /// <returns>The Pickup Desk page.</returns>
     [HttpGet]
-    public IActionResult Pickup(string? search)
+    public async Task<IActionResult> Pickup(string? search)
     {
-        List<PickupRowViewModel> rows = GetSampleReservations();
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            string term = search.Trim();
-            rows = rows
-                .Where(r => r.CustomerName.Contains(term, StringComparison.OrdinalIgnoreCase)
-                         || r.ReservationId.ToString() == term)
-                .ToList();
-        }
+        IReadOnlyList<PickupItemDto> items = await _rentalService.GetPickupDeskAsync(DateTime.Today, search);
 
         var model = new PickupDeskViewModel
         {
             Search = search,
-            Reservations = rows,
+            Reservations = items.Select(ToRow).ToList(),
+            ActiveRentals = await _rentalService.GetActiveRentalsAsync(),
             StatusMessage = TempData["Message"] as string
         };
 
@@ -52,22 +55,17 @@ public class CounterController : Controller
     /// <returns>A redirect back to the Pickup Desk with a confirmation or an error.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult PickUp(int reservationId)
+    public async Task<IActionResult> PickUp(int reservationId)
     {
-        PickupRowViewModel? row = GetSampleReservations().FirstOrDefault(r => r.ReservationId == reservationId);
+        ServiceResult<int> result = await _rentalService.PickUpAsync(reservationId, DateTime.Now);
 
-        if (row == null)
+        if (result.Success)
         {
-            TempData["Error"] = $"Reservation #{reservationId} was not found.";
-        }
-        else if (!row.CanPickUp)
-        {
-            TempData["Error"] = $"{row.GearName} ({row.GearSerial}) is due for maintenance. Swap in another item of the same type.";
+            TempData["Message"] = $"Reservation #{reservationId} picked up. Rental #{result.Value} is now out.";
         }
         else
         {
-            // Later: RentalService.PickUpAsync creates the rental, takes the deposit and marks the gear Unavailable.
-            TempData["Message"] = $"{row.GearName} ({row.GearSerial}) handed to {row.CustomerName}. Deposit taken: ${row.DepositAmount:0.00}.";
+            TempData["Error"] = result.Error;
         }
 
         return RedirectToAction(nameof(Pickup));
@@ -79,16 +77,18 @@ public class CounterController : Controller
     /// <param name="id">The rental number.</param>
     /// <returns>The Return form, or a redirect with an error when the rental is not out.</returns>
     [HttpGet]
-    public IActionResult Return(int id)
+    public async Task<IActionResult> Return(int id)
     {
-        ReturnFormViewModel? model = GetSampleRental(id);
+        ServiceResult<ActiveRentalDto> rental = await _rentalService.GetActiveRentalAsync(id);
 
-        if (model == null)
+        if (!rental.Success)
         {
-            TempData["Error"] = $"Rental #{id} is not out. Check the number and try again.";
+            TempData["Error"] = rental.Error;
             return RedirectToAction(nameof(Pickup));
         }
 
+        var model = new ReturnFormViewModel { RentalId = id };
+        FillRentalDetails(model, rental.Value!);
         return View(model);
     }
 
@@ -96,87 +96,95 @@ public class CounterController : Controller
     /// Records a return after staff inspect the item.
     /// </summary>
     /// <param name="model">The details staff entered on the Return form.</param>
-    /// <returns>The form again with errors, or a redirect to the Pickup Desk with a confirmation.</returns>
+    /// <returns>The form again with errors, or a redirect to the Pickup Desk with the charges.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Return(ReturnFormViewModel model)
+    public async Task<IActionResult> Return(ReturnFormViewModel model)
     {
-        ReturnFormViewModel? rental = GetSampleRental(model.RentalId);
+        ServiceResult<ActiveRentalDto> rental = await _rentalService.GetActiveRentalAsync(model.RentalId);
 
-        if (rental == null)
+        if (!rental.Success)
         {
-            TempData["Error"] = $"Rental #{model.RentalId} is not out.";
+            TempData["Error"] = rental.Error;
             return RedirectToAction(nameof(Pickup));
         }
 
+        // Display-only fields are not posted back, so fill them in again in case the form is shown again.
+        FillRentalDetails(model, rental.Value!);
+
         if (!ModelState.IsValid)
         {
-            // Display-only fields are not posted back, so fill them in again before showing the form.
-            model.CustomerName = rental.CustomerName;
-            model.GearName = rental.GearName;
-            model.DueDate = rental.DueDate;
-            model.DepositAmount = rental.DepositAmount;
             return View(model);
         }
 
-        // Later: RentalService.ReturnAsync closes the rental, settles the deposit, posts charges and updates the gear.
-        TempData["Message"] = $"{rental.GearName} returned by {rental.CustomerName} ({model.Condition}).";
+        ServiceResult<ReturnResultDto> result = await _rentalService.ReturnAsync(
+            model.RentalId, model.ReturnedOn, model.Condition!.Value, model.NeedsCleaning, model.DamageCharge);
+
+        if (!result.Success)
+        {
+            // A rule the form could not check, such as a charge Utsah's service refused.
+            ModelState.AddModelError(string.Empty, result.Error ?? "The return could not be recorded.");
+            return View(model);
+        }
+
+        TempData["Message"] = Receipt(model.GearName, result.Value!);
         return RedirectToAction(nameof(Pickup));
     }
 
     /// <summary>
-    /// TEMPORARY sample reservations for the Pickup Desk. Replaced by RentalService later.
+    /// Copies a service result into a Pickup Desk row.
     /// </summary>
-    /// <returns>Three reservations covering each maintenance alert level.</returns>
-    private static List<PickupRowViewModel> GetSampleReservations()
+    /// <param name="item">The reservation from RentalService.</param>
+    /// <returns>The row the view shows.</returns>
+    private static PickupRowViewModel ToRow(PickupItemDto item) => new()
     {
-        DateTime today = DateTime.Today;
+        ReservationId = item.ReservationId,
+        CustomerName = item.CustomerName,
+        GearName = item.GearName,
+        GearSerial = item.GearSerial,
+        PickupDate = item.PickupDate,
+        ReturnDate = item.ReturnDate,
+        DepositAmount = item.DepositAmount,
+        MaintenanceAlert = item.MaintenanceAlert,
+        UsesUntilDue = item.UsesUntilDue
+    };
 
-        return new List<PickupRowViewModel>
-        {
-            new PickupRowViewModel
-            {
-                ReservationId = 101, CustomerName = "Sam Lee", GearName = "2-Person Dome Tent", GearSerial = "T-204",
-                PickupDate = today, ReturnDate = today.AddDays(3), DepositAmount = 30m,
-                MaintenanceAlert = MaintenanceAlertLevel.None, UsesUntilDue = 9
-            },
-            new PickupRowViewModel
-            {
-                ReservationId = 102, CustomerName = "Priya Shah", GearName = "Sit-On-Top Kayak", GearSerial = "K-102",
-                PickupDate = today, ReturnDate = today.AddDays(2), DepositAmount = 75m,
-                MaintenanceAlert = MaintenanceAlertLevel.Approaching, UsesUntilDue = 2
-            },
-            new PickupRowViewModel
-            {
-                ReservationId = 103, CustomerName = "Jordan Diaz", GearName = "Trail Mountain Bike", GearSerial = "B-317",
-                PickupDate = today, ReturnDate = today.AddDays(1), DepositAmount = 50m,
-                MaintenanceAlert = MaintenanceAlertLevel.Due, UsesUntilDue = 0
-            }
-        };
+    /// <summary>
+    /// Fills the display-only fields of the Return form from the active rental.
+    /// </summary>
+    /// <param name="model">The form to fill.</param>
+    /// <param name="rental">The active rental from RentalService.</param>
+    private static void FillRentalDetails(ReturnFormViewModel model, ActiveRentalDto rental)
+    {
+        model.CustomerName = rental.CustomerName;
+        model.GearName = $"{rental.GearName} ({rental.GearSerial})";
+        model.PickedUpOn = rental.PickedUpOn;
+        model.DueDate = rental.DueDate;
+        model.DepositAmount = rental.DepositAmount;
     }
 
     /// <summary>
-    /// TEMPORARY sample active rental for the Return form. Replaced by RentalService later.
+    /// Builds the confirmation staff read to the customer after a return.
     /// </summary>
-    /// <param name="id">The rental number. Only 501 exists in the sample data.</param>
-    /// <returns>The rental's Return form, or null when it is not out.</returns>
-    private static ReturnFormViewModel? GetSampleRental(int id)
+    /// <param name="gearName">The gear's name and serial.</param>
+    /// <param name="r">The return's money breakdown.</param>
+    /// <returns>A one-paragraph receipt.</returns>
+    private static string Receipt(string gearName, ReturnResultDto r)
     {
-        if (id != 501)
+        if (r.TotalCharges == 0)
         {
-            return null;
+            return $"{gearName} returned. No charges. Refund the full ${r.Refund:0.00} deposit. Gear status: {r.GearStatus}.";
         }
 
-        DateTime today = DateTime.Today;
+        string text = $"{gearName} returned. Charges ${r.TotalCharges:0.00} " +
+                      $"(late ${r.LateFee:0.00}, cleaning ${r.CleaningFee:0.00}, damage ${r.DamageCharge:0.00}). " +
+                      $"Paid from deposit ${r.PaidFromDeposit:0.00}. Refund ${r.Refund:0.00}.";
 
-        return new ReturnFormViewModel
+        if (r.ChargedToAccount > 0)
         {
-            RentalId = 501,
-            CustomerName = "Alex Chen",
-            GearName = "4-Person Cabin Tent (T-118)",
-            PickedUpOn = today.AddDays(-4).AddHours(10),
-            DueDate = today.AddDays(-1),
-            DepositAmount = 30m
-        };
+            text += $" ${r.ChargedToAccount:0.00} added to the customer's account.";
+        }
+
+        return text + $" Gear status: {r.GearStatus}.";
     }
 }

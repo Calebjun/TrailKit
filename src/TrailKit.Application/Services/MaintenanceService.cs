@@ -1,18 +1,33 @@
 ﻿// Author: Caleb
-// Purpose: Business logic for UC5 Track Maintenance: logging service work and reading an item's history.
+// Purpose: Business logic for UC5 Track Maintenance: the dashboard, logging service work and reading an item's history.
 
 using TrailKit.Application.Dtos;
-using TrailKit.Domain.Entities;
 using TrailKit.Application.Interfaces;
+using TrailKit.Application.Rules;
+using TrailKit.Domain.Entities;
+using TrailKit.Domain.Entities.GearTypes;
+using TrailKit.Domain.Enums;
 
 namespace TrailKit.Application.Services;
 
 /// <summary>
-/// Contract for UC5. The Maintenance pages call this; they never touch the repository directly.
+/// Contract for UC5. The Maintenance pages call this; they never touch a repository directly.
 /// </summary>
 public interface IMaintenanceService
 {
-    /// <summary>Records maintenance work on a gear item.</summary>
+    /// <summary>Lists every gear item that is not retired, most urgent first.</summary>
+    /// <returns>Each item's maintenance status.</returns>
+    Task<IReadOnlyList<MaintenanceStatusDto>> GetDashboardAsync();
+
+    /// <summary>Gets one gear item's maintenance status.</summary>
+    /// <param name="gearId">The gear item.</param>
+    /// <returns>The status, or a failure when the item does not exist.</returns>
+    Task<ServiceResult<MaintenanceStatusDto>> GetStatusAsync(int gearId);
+
+    /// <summary>
+    /// Records maintenance work on a gear item, resets its use count, and puts it back on the shelf
+    /// when it was waiting for repair.
+    /// </summary>
     /// <param name="gearId">The gear item that was serviced.</param>
     /// <param name="servicedOn">The date the work was done.</param>
     /// <param name="workDone">A short description of the work.</param>
@@ -28,21 +43,56 @@ public interface IMaintenanceService
 }
 
 /// <summary>
-/// Business logic for UC5. Depends only on the repository interface, injected by constructor.
+/// Business logic for UC5. Depends only on interfaces and the MaintenanceMonitor rule, all injected by constructor.
 /// </summary>
 public class MaintenanceService : IMaintenanceService
 {
     /// <summary>The highest cost one job can record. Anything above is almost certainly a typo.</summary>
     private const decimal _maxCost = 10000m;
 
-    /// <summary>Data access for maintenance records.</summary>
+    /// <summary>Data access for maintenance records (Caleb).</summary>
     private readonly IMaintenanceRepository _maintenanceRepository;
+
+    /// <summary>Data access for gear (Alison).</summary>
+    private readonly IGearRepository _gearRepository;
+
+    /// <summary>Maintenance alert rules.</summary>
+    private readonly MaintenanceMonitor _monitor;
 
     /// <summary>Creates the service.</summary>
     /// <param name="maintenanceRepository">Maintenance record data access.</param>
-    public MaintenanceService(IMaintenanceRepository maintenanceRepository)
+    /// <param name="gearRepository">Gear data access.</param>
+    /// <param name="monitor">Maintenance alert rules.</param>
+    public MaintenanceService(IMaintenanceRepository maintenanceRepository, IGearRepository gearRepository,
+        MaintenanceMonitor monitor)
     {
         _maintenanceRepository = maintenanceRepository;
+        _gearRepository = gearRepository;
+        _monitor = monitor;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<MaintenanceStatusDto>> GetDashboardAsync()
+    {
+        IReadOnlyList<Gear> gear = await _gearRepository.GetAllGearAsync();
+
+        return gear
+            .Where(g => g.Status != GearStatus.Retired)
+            .Select(ToStatus)
+            .OrderByDescending(s => s.AlertLevel)
+            .ThenByDescending(s => s.UsesPastThreshold)
+            .ThenBy(s => s.UsesUntilDue)
+            .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<ServiceResult<MaintenanceStatusDto>> GetStatusAsync(int gearId)
+    {
+        Gear? gear = await _gearRepository.GetGearByIdAsync(gearId);
+
+        return gear == null
+            ? ServiceResult<MaintenanceStatusDto>.Fail($"Gear item #{gearId} was not found.", "GearMissing")
+            : ServiceResult<MaintenanceStatusDto>.Ok(ToStatus(gear));
     }
 
     /// <inheritdoc />
@@ -50,11 +100,6 @@ public class MaintenanceService : IMaintenanceService
     {
         // Check the business rules first and return a friendly message,
         // instead of letting MaintenanceRecord's constructor throw.
-        if (gearId <= 0)
-        {
-            return ServiceResult<int>.Fail("Choose a gear item.", "GearMissing");
-        }
-
         if (string.IsNullOrWhiteSpace(workDone))
         {
             return ServiceResult<int>.Fail("Describe the work that was done.", "WorkMissing");
@@ -70,11 +115,34 @@ public class MaintenanceService : IMaintenanceService
             return ServiceResult<int>.Fail($"Enter a cost between $0 and ${_maxCost:#,0}.", "CostOutOfRange");
         }
 
-        var record = new MaintenanceRecord(gearId, servicedOn, workDone, cost);
+        Gear? gear = await _gearRepository.GetGearByIdAsync(gearId);
+        if (gear == null)
+        {
+            return ServiceResult<int>.Fail("Choose a gear item.", "GearMissing");
+        }
+
+        if (gear.Status == GearStatus.Unavailable)
+        {
+            return ServiceResult<int>.Fail($"{gear.Name} ({gear.SerialNumber}) is out on a rental. Log the work after it comes back.", "GearOut");
+        }
+
+        if (gear.Status == GearStatus.Retired)
+        {
+            return ServiceResult<int>.Fail($"{gear.Name} ({gear.SerialNumber}) is retired.", "GearRetired");
+        }
+
+        var record = new MaintenanceRecord(gear.Id, servicedOn, workDone, cost);
         _maintenanceRepository.Add(record);
 
-        // Later, once Gear is mapped: load the gear here, call ResetUseCount() and set it Available,
-        // so the record and the gear change save together in the one SaveChangesAsync below.
+        // Serviced gear starts a fresh count. Gear waiting for repair goes back on the shelf;
+        // gear waiting for cleaning still needs cleaning, so its status stays.
+        gear.ResetUseCount();
+        if (gear.Status == GearStatus.UnderRepair)
+        {
+            gear.UpdateStatus(GearStatus.Available);
+        }
+
+        // The record and the gear are tracked by the same context, so this one save writes both.
         await _maintenanceRepository.SaveChangesAsync();
 
         return ServiceResult<int>.Ok(record.Id);
@@ -92,6 +160,30 @@ public class MaintenanceService : IMaintenanceService
                 .Select(r => new MaintenanceRecordDto { ServicedOn = r.ServicedOn, WorkDone = r.WorkDone, Cost = r.Cost })
                 .ToList(),
             TotalCost = records.Sum(r => r.Cost)
+        };
+    }
+
+    /// <summary>
+    /// Works out one gear item's alert level and counts with MaintenanceMonitor.
+    /// </summary>
+    /// <param name="gear">The gear item.</param>
+    /// <returns>The item's maintenance status.</returns>
+    private MaintenanceStatusDto ToStatus(Gear gear)
+    {
+        int threshold = gear.GetGearPolicy().MaintenanceThreshold;
+
+        return new MaintenanceStatusDto
+        {
+            GearId = gear.Id,
+            GearName = gear.Name,
+            GearSerial = gear.SerialNumber,
+            GearType = gear.GetType().Name,
+            Status = gear.Status,
+            UseCount = gear.UseCount,
+            Threshold = threshold,
+            AlertLevel = _monitor.Check(gear.UseCount, threshold),
+            UsesUntilDue = _monitor.UsesUntilDue(gear.UseCount, threshold),
+            UsesPastThreshold = _monitor.UsesPastThreshold(gear.UseCount, threshold)
         };
     }
 }
