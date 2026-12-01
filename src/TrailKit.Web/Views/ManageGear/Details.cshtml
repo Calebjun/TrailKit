@@ -1,0 +1,69 @@
+@using TrailKit.Application.Dtos.GearDTOs
+@model TrailKit.Application.Dtos.GearDTOs.GearManagementDto
+
+@{
+    ViewData["Title"] = "Gear Management Details";
+}
+
+<h1>Gear Management Details</h1>
+
+<h2>@Model.Name</h2>
+
+<h3>General Information</h3>
+
+<p><strong>Gear ID:</strong> @Model.Id</p>
+<p><strong>Serial Number:</strong> @Model.SerialNumber</p>
+<p><strong>Gear Type:</strong> @Model.GearType</p>
+<p><strong>Description:</strong> @Model.Description</p>
+<p><strong>Status:</strong> @Model.Status</p>
+
+<h3>Financial Information</h3>
+
+<p><strong>Purchase Price:</strong> @Model.PurchasePrice.ToString("C")</p>
+<p><strong>Daily Rental Rate:</strong> @Model.DailyRate.ToString("C")</p>
+<p><strong>Deposit Amount:</strong> @Model.DepositAmount.ToString("C")</p>
+<p><strong>Target Profit Margin:</strong> @Model.TargetProfitMargin.ToString("P1")</p>
+
+<h3>Usage and Maintenance</h3>
+
+<p><strong>Expected Lifespan:</strong> @Model.Lifespan years</p>
+<p><strong>Use Count:</strong> @Model.UseCount</p>
+<p><strong>Maintenance Threshold:</strong> @Model.MaintenanceThreshold</p>
+<p>
+    <strong>Estimated Annual Maintenance Costs:</strong>
+    @Model.EstimatedAnnualMaintenanceCosts.ToString("C")
+</p>
+
+<hr />
+
+@if (Model is KayakManagementDto kayak)
+{
+    <h3>Kayak Specifications</h3>
+    
+    <p><strong>Kayak Type:</strong> @kayak.KayakType</p>
+    <p><strong>Seating Style:</strong> @kayak.SeatingStyle</p>
+    <p><strong>Number of Seats:</strong> @kayak.NumSeats</p>
+    <p><strong>Weight Capacity:</strong> @kayak.WeightCapacity lbs</p>
+    <p><strong>Length:</strong> @kayak.Length in</p>
+}
+else if (Model is BikeManagementDto bike)
+{
+    <h3>Bike Specifications</h3>
+    
+    <p><strong>Bike Type:</strong> @bike.BikeType</p>
+    <p><strong>Age Group:</strong> @bike.AgeGroup</p>
+    <p><strong>Size:</strong> @bike.Size</p>
+}
+else if (Model is TentManagementDto tent)
+{
+    <h3>Tent Specifications</h3>
+    
+    <p><strong>Tent Type:</strong> @tent.TentType</p>
+    <p><strong>Sleeping Capacity:</strong> @tent.SleepingCapacity persons</p>
+    <p><strong>Packed Weight:</strong> @tent.Weight lbs</p>
+}
+
+<a asp-controller="ManageGear"
+   asp-action="Index">
+    Back to Management Catalog
+</a>

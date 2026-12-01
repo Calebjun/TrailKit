@@ -261,7 +261,7 @@ public class ManageGearController : Controller
     public async Task<IActionResult> Edit(
         int id, CancellationToken cancellationToken)
     {
-        var gear = await _gearCatalogService.GetGearByIdAsync(
+        var gear = await _gearCatalogService.GetGearForManagementByIdAsync(
             id, cancellationToken);
         
         if (gear == null)
@@ -269,12 +269,13 @@ public class ManageGearController : Controller
             return NotFound();
         }
         
-        // Only edits in the customer facing GearDTO
         var model = new UpdateGearViewModel
         {
             Id = gear.Id,
             Name = gear.Name,
-            Description = gear.Description
+            Description = gear.Description,
+            PurchasePrice = gear.PurchasePrice,
+            Lifespan = gear.Lifespan
         };
         
         return View(model);
@@ -303,7 +304,9 @@ public class ManageGearController : Controller
         var dto = new UpdateGearDto
         {
             Name = model.Name,
-            Description = model.Description
+            Description = model.Description,
+            PurchasePrice = model.PurchasePrice,
+            Lifespan = model.Lifespan
         };
 
         bool updated = await _gearCatalogService.UpdateGearAsync(
