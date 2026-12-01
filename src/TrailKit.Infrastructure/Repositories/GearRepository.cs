@@ -75,6 +75,27 @@ public class GearRepository : IGearRepository
             }
         }
         
+        // Filter by a specific gear subtype (e.g. Mountain Bike, Backpacking Tent, etc.)
+        if (!string.IsNullOrWhiteSpace(search.GearSpecificType))
+        {
+            string specificType = search.GearSpecificType.Trim();
+
+            switch (search.GearType.Trim().ToLowerInvariant())
+            {
+                case "kayak":
+                    query = query.OfType<Kayak>().Where(k => k.KayakType.ToString() == specificType);
+                    break;
+                case "tent":
+                    query = query.OfType<Tent>().Where(t => t.TentType.ToString() == specificType);
+                    break;
+                case "bike":
+                    query = query.OfType<Bike>().Where(b => b.BikeType.ToString() == specificType);
+                    break;
+                default:
+                    return Array.Empty<Gear>();
+            }
+        }
+
         // Filter by minimum daily rate
         if (search.MinDailyRate.HasValue)
         {

@@ -1,0 +1,311 @@
+// Author: Alison
+// Purpose: The controller to manage gear items used by management.
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using TrailKit.Application.Dtos.GearDTOs;
+using TrailKit.Application.Services;
+using TrailKit.Web.Models.GearViewModels;
+
+namespace TrailKit.Web.Controllers;
+
+/// <summary>
+/// The controller to manage gear items used by management.
+/// </summary>
+[Authorize(Roles = "Manager")]
+public class GearManagementController : Controller
+{
+    private readonly GearCatalogService _gearCatalogService;
+    
+    public GearManagementController(GearCatalogService gearCatalogService)
+    {
+        _gearCatalogService = gearCatalogService;
+    }
+    
+    /// <summary>
+    /// GET: /ManagementGear
+    /// Displays the gear catalog for management with optional search filters.
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        var gear = await _gearCatalogService.GetAllGearAsync(cancellationToken);
+        return View(gear);
+    }
+    
+    #region Create Kayak
+    /// <summary>
+    /// GET: /ManagementGear/CreateKayak
+    /// </summary>
+    [HttpGet]
+    public IActionResult CreateKayak()
+    {
+        return View();
+    }
+    
+    /// <summary>
+    /// POST: /ManagementGear/CreateKayak
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateKayak(
+        CreateKayakViewModel model,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var dto = new CreateKayakDto
+        {
+            SerialNumber = model.SerialNumber,
+            Name = model.Name,
+            Description = model.Description,
+            PurchasePrice = model.PurchasePrice,
+            Lifespan = model.Lifespan,
+            KayakType = model.KayakType,
+            SeatingStyle = model.SeatingStyle,
+            NumSeats = model.NumSeats,
+            WeightCapacity = model.WeightCapacity,
+            Length = model.Length
+        };
+
+        try
+        {
+            await _gearCatalogService.AddKayakAsync(
+                dto, cancellationToken);
+            
+            TempData["SuccessMessage"] = "Kayak added successfully!";
+            
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(model);
+        }
+    }
+    #endregion
+    
+    #region Create Tent
+    
+    /// <summary>
+    /// GET: /ManagementGear/CreateTent
+    /// </summary>
+    [HttpGet]
+    public IActionResult CreateTent()
+    {
+        return View();
+    }
+
+    /// <summary>
+    /// POST: /ManagementGear/CreateTent
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateTent(
+        CreateTentViewModel model,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+        
+        var dto = new CreateTentDto
+        {
+            SerialNumber = model.SerialNumber,
+            Name = model.Name,
+            Description = model.Description,
+            PurchasePrice = model.PurchasePrice,
+            Lifespan = model.Lifespan,
+            TentType = model.TentType,
+            SleepingCapacity = model.SleepingCapacity,
+            Weight = model.Weight
+        };
+
+        try
+        {
+            await _gearCatalogService.AddTentAsync(
+                dto, cancellationToken);
+            
+            TempData["SuccessMessage"] = "Tent added successfully!";
+            
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(model);
+        }
+    }
+    #endregion
+    
+    #region Create Bike
+
+    /// <summary>
+    /// GET: /ManagementGear/CreateTent
+    /// </summary>
+    [HttpGet]
+    public IActionResult CreateBike()
+    {
+        return View();
+    }
+    
+    /// <summary>
+    /// POST: /ManagementGear/CreateTent
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateBike(
+        CreateBikeViewModel model,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var dto = new CreateBikeDto
+        {
+            SerialNumber = model.SerialNumber,
+            Name = model.Name,
+            Description = model.Description,
+            PurchasePrice = model.PurchasePrice,
+            Lifespan = model.Lifespan,
+            BikeType = model.BikeType,
+            AgeGroup = model.AgeGroup,
+            Size = model.Size
+        };
+
+        try
+        {
+            await _gearCatalogService.AddBikeAsync(
+                dto, cancellationToken);
+            
+            TempData["SuccessMessage"] = "Bike added successfully!";
+            
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(model);
+        }
+    }
+    #endregion
+    
+    #region Edit Gear
+    
+    /// <summary>
+    /// GET: /ManagementGear/Edit/[id]
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Edit(
+        int id, CancellationToken cancellationToken)
+    {
+        var gear = await _gearCatalogService.GetGearByIdAsync(
+            id, cancellationToken);
+        
+        if (gear == null)
+        {
+            return NotFound();
+        }
+        
+        // Only edits in the customer facing GearDTO
+        var model = new UpdateGearViewModel
+        {
+            Id = gear.Id,
+            Name = gear.Name,
+            Description = gear.Description
+        };
+        
+        return View(model);
+    }
+
+    /// <summary>
+    /// POST: /ManagementGear/Edit/[id]
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        int id,
+        UpdateGearViewModel model,
+        CancellationToken cancellationToken)
+    {
+        if (id != model.Id)
+        {
+            return BadRequest();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var dto = new UpdateGearDto
+        {
+            Name = model.Name,
+            Description = model.Description
+        };
+
+        bool updated = await _gearCatalogService.UpdateGearAsync(
+                id, dto, cancellationToken);
+
+        if (!updated)
+        {
+            return NotFound();
+        }
+        
+        TempData["SuccessMessage"] = "Gear updated successfully!";
+            
+        return RedirectToAction(nameof(Index));
+    }
+    #endregion
+    
+    #region Delete Gear
+    
+    /// <summary>
+    /// GET: /ManagementGear/Delete/[id]
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Delete(
+        int id, CancellationToken cancellationToken)
+    {
+        var gear = await _gearCatalogService.GetGearByIdAsync(
+            id, cancellationToken);
+        
+        if (gear == null)
+        {
+            return NotFound();
+        }
+        
+        return View(gear);
+    }
+    
+    /// <summary>
+    /// POST: /ManagementGear/Delete/[id]
+    /// </summary>
+    [HttpPost]
+    [ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(
+        int id, CancellationToken cancellationToken)
+    {
+        bool deleted = await _gearCatalogService.DeleteGearAsync(
+            id, cancellationToken);
+        
+        if (!deleted)
+        {
+            return NotFound();
+        }
+        
+        TempData["SuccessMessage"] = "Gear deleted successfully!";
+        
+        return RedirectToAction(nameof(Index));
+    }
+    
+    #endregion
+}
