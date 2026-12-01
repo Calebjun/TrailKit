@@ -28,7 +28,7 @@ public sealed class GearRateCalculator
         
         // The daily rate is then calculated by dividing the annual cost by 365 and applying the target profit margin.
         decimal baseRate = annualCost / 365; // Assuming the gear can be rented out every day of the year
-        decimal dailyRate = baseRate * (1 + policy.TargetProfitMargin);
+        decimal dailyRate = baseRate * (1 + policy.TargetProfitMargin) + 15 ; // We add a flat $15 to the daily rate to cover additional costs and ensure profitability
         
         return Math.Round(dailyRate, 2); // Round to 2 decimal places for currency representation
     }

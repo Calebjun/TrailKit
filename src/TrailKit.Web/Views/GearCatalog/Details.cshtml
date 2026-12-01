@@ -1,0 +1,46 @@
+@using TrailKit.Application.Dtos.GearDTOs
+@model TrailKit.Application.Dtos.GearDTOs.GearDto
+
+@{
+    ViewData["Title"] = "Gear Details";
+}
+
+<h1>@Model.Name</h1>
+
+<div>
+    <p><strong>Gear Type:</strong> @Model.GearType</p>
+    <p><strong>Description:</strong> @Model.Description</p>
+    <p><strong>Daily Rental Rate:</strong> @Model.DailyRate.ToString("C")</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+    
+    @if (Model is KayakDto kayak)
+    {
+        <h3>Kayak Specifications</h3>
+        
+        <p><strong>Kayak Type:</strong> @kayak.KayakType</p>
+        <p><strong>Seating Style:</strong> @kayak.SeatingStyle</p>
+        <p><strong>Number of Seats:</strong> @kayak.NumSeats</p>
+        <p><strong>Weight Capacity:</strong> @kayak.WeightCapacity lbs</p>
+        <p><strong>Length:</strong> @kayak.Length in</p>
+    }
+    else if (Model is BikeDto bike)
+    {
+        <h3>Bike Specifications</h3>
+        
+        <p><strong>Bike Type:</strong> @bike.BikeType</p>
+        <p><strong>Age Group:</strong> @bike.AgeGroup</p>
+        <p><strong>Size:</strong> @bike.Size</p>
+    }
+    else if (Model is TentDto tent)
+    {
+        <h3>Tent Specifications</h3>
+        
+        <p><strong>Tent Type:</strong> @tent.TentType</p>
+        <p><strong>Sleeping Capacity:</strong> @tent.SleepingCapacity persons</p>
+        <p><strong>Packed Weight:</strong> @tent.Weight lbs</p>
+    }
+</div>
+
+<a asp-controller="GearCatalog" 
+   asp-action="Index" 
+   class="btn btn-secondary mt-3">Back to Catalog</a>

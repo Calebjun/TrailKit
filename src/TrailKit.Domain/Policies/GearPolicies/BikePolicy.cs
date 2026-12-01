@@ -9,7 +9,7 @@ namespace TrailKit.Domain.Policies.GearPolicies;
 public class BikePolicy : IGearPolicy
 {
     /// <summary>The target profit margin % (as a decimal) for Bikes.</summary>
-    private const decimal _targetProfitMargin = 0.65m;
+    private const decimal _targetProfitMargin = 1.65m;
     
     /// <summary>The standard deposit amount ($) for Bikes.</summary>
     private const decimal _depositAmount = 50.00m;
