@@ -25,6 +25,8 @@
                         @if (User.IsInRole("Customer"))
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="Customers" asp-action="MyAccount">My Account</a></li>
+                            @* Layan: UC1 My Reservations link *@
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reservation" asp-action="MyReservations">My Reservations</a></li>
                         }
                         @if (User.IsInRole("Manager"))
                         {
