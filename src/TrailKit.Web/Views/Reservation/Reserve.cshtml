@@ -1,0 +1,106 @@
+﻿@* Author: Layan. UC1 Reserve Gear: choose gear and dates, see price and deposit, confirm. *@
+@model ReserveViewModel
+@{
+    ViewData["Title"] = "Reserve Gear";
+}
+
+<h1 class="h3 mb-3">Reserve Gear</h1>
+
+<div class="row g-4">
+    @* ---- Left: the form ---- *@
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">Choose gear and dates</div>
+            <div class="card-body">
+                <form asp-action="Check" method="post">
+                    <div class="mb-3">
+                        <label asp-for="Input.GearId" class="form-label">Gear</label>
+                        <select asp-for="Input.GearId" asp-items="Model.GearList" class="form-select">
+                            <option value="0">-- choose gear --</option>
+                        </select>
+                        <span asp-validation-for="Input.GearId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.PickupDate" class="form-label"></label>
+                        <input asp-for="Input.PickupDate" class="form-control" />
+                        <span asp-validation-for="Input.PickupDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.ReturnDate" class="form-label"></label>
+                        <input asp-for="Input.ReturnDate" class="form-control" />
+                        <span asp-validation-for="Input.ReturnDate" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Check price</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* ---- Right: the answer ---- *@
+    <div class="col-md-7">
+        @if (Model.Check != null && Model.Check.IsAllowed)
+        {
+            @* Allowed: show the price and deposit *@
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">Review and confirm</div>
+                <div class="card-body">
+                    <table class="table mb-3">
+                        <tr><th>Gear</th><td>@Model.Check.GearName</td></tr>
+                        <tr><th>Dates</th><td>@Model.Input.PickupDate.ToString("MMM d") to @Model.Input.ReturnDate.ToString("MMM d, yyyy")</td></tr>
+                        <tr><th>Days</th><td>@Model.Check.Days</td></tr>
+                        <tr><th>Rental price</th><td>$@Model.Check.RentalPrice.ToString("0.00")</td></tr>
+                        <tr><th>Deposit (paid at pickup)</th><td>$@Model.Check.DepositAmount.ToString("0.00")</td></tr>
+                    </table>
+
+                    @* Confirm sends the same gear and dates again *@
+                    <form asp-action="Confirm" method="post">
+                        <input type="hidden" name="Input.GearId" value="@Model.Input.GearId" />
+                        <input type="hidden" name="Input.PickupDate" value="@Model.Input.PickupDate.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" name="Input.ReturnDate" value="@Model.Input.ReturnDate.ToString("yyyy-MM-dd")" />
+                        <button type="submit" class="btn btn-success">Confirm reservation</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (Model.Check != null)
+        {
+            @* Blocked: show the reason *@
+            <div class="alert alert-danger">@Model.Check.Message</div>
+
+            @* Suggestion: next free dates for the same item *@
+            @if (Model.Check.NextFreePickup != null && Model.Check.NextFreeReturn != null)
+            {
+                <a class="btn btn-outline-primary mb-2"
+                   asp-action="Reserve"
+                   asp-route-gearId="@Model.Input.GearId"
+                   asp-route-pickup="@Model.Check.NextFreePickup.Value.ToString("yyyy-MM-dd")"
+                   asp-route-returnDate="@Model.Check.NextFreeReturn.Value.ToString("yyyy-MM-dd")">
+                    Try @Model.Check.NextFreePickup.Value.ToString("MMM d") to @Model.Check.NextFreeReturn.Value.ToString("MMM d")
+                </a>
+            }
+
+            @* Suggestion: a free item of the same type *@
+            @if (Model.Check.OtherGearId != null)
+            {
+                <a class="btn btn-outline-primary mb-2"
+                   asp-action="Reserve"
+                   asp-route-gearId="@Model.Check.OtherGearId"
+                   asp-route-pickup="@Model.Input.PickupDate.ToString("yyyy-MM-dd")"
+                   asp-route-returnDate="@Model.Input.ReturnDate.ToString("yyyy-MM-dd")">
+                    Try @Model.Check.OtherGearName on the same dates
+                </a>
+            }
+        }
+        else
+        {
+            <p class="text-muted">Choose gear and dates, then click <strong>Check price</strong>.</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
