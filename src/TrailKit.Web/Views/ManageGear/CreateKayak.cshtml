@@ -1,0 +1,100 @@
+@model TrailKit.Web.Models.GearViewModels.CreateKayakViewModel
+
+@{
+    ViewData["Title"] = "Add New Kayak";
+}
+
+<h1>Add New Kayak</h1>
+
+<form asp-action="CreateKayak" method="post">
+    
+    <div asp-validation-summary="ModelOnly"></div>
+    
+    <div>
+        <label asp-for="SerialNumber">Serial Number</label>
+        <input asp-for="SerialNumber" placeholder="e.g. K-12345" />
+        <span asp-validation-for="SerialNumber"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" placeholder="e.g. Pelican Sentinel 100x"/>
+        <span asp-validation-for="Name"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Description">Description</label>
+        <textarea asp-for="Description" placeholder="Optional" ></textarea>
+    </div>
+    
+    <div>
+        <label asp-for="PurchasePrice">Purchase Price ($)</label>
+        <input asp-for="PurchasePrice" placeholder="e.g. 499.99" />
+        <span asp-validation-for="PurchasePrice"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Lifespan">Lifespan (years)</label>
+        <input asp-for="Lifespan" placeholder="e.g. 5" />
+        <span asp-validation-for="Lifespan"></span>
+    </div>
+    
+    <div>
+        <label asp-for="KayakType"></label>
+        
+        <select asp-for="KayakType">
+            <option value="">-- Select Kayak Type --</option>
+            <option value="Recreational">Recreational</option>
+            <option value="Touring">Touring</option>
+            <option value="Whitewater">Whitewater</option>
+            <option value="Fishing">Fishing</option>
+            <option value="Tandem">Tandem</option>
+        </select>
+        
+        <span asp-validation-for="KayakType"></span>
+    </div>
+    
+    <div>
+        <label asp-for="SeatingStyle"></label>
+        
+        <select asp-for="SeatingStyle">
+            <option value="">-- Select Seating Style --</option>
+            <option value="Sit-In">Sit-In</option>
+            <option value="Sit-On-Top">Sit-On-Top</option>
+        </select>
+        
+        <span asp-validation-for="SeatingStyle"></span>
+    </div>
+    
+    <div>
+        <label asp-for="NumSeats">Number of Seats</label>
+        
+        <select asp-for="NumSeats">
+            <option value="">-- Select Number of Seats --</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+        </select>
+        
+        <span asp-validation-for="NumSeats"></span>
+    </div>
+    
+    <div>
+        <label asp-for="WeightCapacity">Weight Capacity (lbs)</label>
+        <input asp-for="WeightCapacity" placeholder="e.g. 300" />
+        <span asp-validation-for="WeightCapacity"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Length">Length (inches)</label>
+        <input asp-for="Length" placeholder="e.g. 120" />
+        <span asp-validation-for="Length"></span>
+    </div>
+    
+    <button type="submit">Add Kayak</button>
+    
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

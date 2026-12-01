@@ -244,15 +244,49 @@ public class GearCatalogService
     /// </summary>
     private static GearDto MapToDto(Gear gear)
     {
-        return new GearDto(
-            gear.Id,
-            gear.SerialNumber,
-            gear.Name,
-            gear.Description,
-            gear.DailyRate,
-            gear.Status,
-            gear.GetType().Name
-        );
+        return gear switch
+        {
+            Kayak kayak => new KayakDto(
+                kayak.Id,
+                kayak.SerialNumber,
+                kayak.Name,
+                kayak.Description,
+                kayak.DailyRate,
+                kayak.Status,
+                "Kayak",
+                kayak.KayakType,
+                kayak.SeatingStyle,
+                kayak.NumSeats,
+                kayak.WeightCapacity,
+                kayak.Length),
+
+            Tent tent => new TentDto(
+                tent.Id,
+                tent.SerialNumber,
+                tent.Name,
+                tent.Description,
+                tent.DailyRate,
+                tent.Status,
+                "Tent",
+                tent.TentType,
+                tent.SleepingCapacity,
+                tent.Weight),
+
+            Bike bike => new BikeDto(
+                bike.Id,
+                bike.SerialNumber,
+                bike.Name,
+                bike.Description,
+                bike.DailyRate,
+                bike.Status,
+                "Bike",
+                bike.BikeType,
+                bike.AgeGroup,
+                bike.Size),
+
+            _ => throw new InvalidOperationException(
+                $"Unknown gear type: {gear.GetType().Name}")
+        };
     }
     
     #endregion

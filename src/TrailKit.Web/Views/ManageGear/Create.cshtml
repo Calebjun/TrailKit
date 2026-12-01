@@ -1,0 +1,36 @@
+@model TrailKit.Web.Models.GearViewModels.CreateGearViewModel
+
+@{
+    ViewData["Title"] = "Add New Gear";
+}
+
+<h1>Add New Gear</h1>
+
+<p>Select the type of gear you want to add to the catalog.</p>
+
+<form asp-controller="ManageGear"
+      asp-action="Create"
+      method="post">
+    
+    <div asp-validation-summary="ModelOnly"></div>
+    
+    <div>
+        <label asp-for="GearType">Gear Type</label>
+        
+        <select asp-for="GearType">
+            <option value="">-- Select Gear Type --</option>
+            <option value="Kayak">Kayak</option>
+            <option value="Tent">Tent</option>
+            <option value="Bike">Bike</option>
+        </select>
+        
+        <span asp-validation-for="GearType"></span>
+    </div>
+    
+    <button type="submit">Continue</button>
+    
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
