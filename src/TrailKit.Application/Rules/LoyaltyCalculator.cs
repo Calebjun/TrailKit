@@ -11,7 +11,7 @@ namespace TrailKit.Application.Rules
         public const int PointsPerBlock = 100;       // points are used in blocks of 100
         public const decimal DollarsPerBlock = 5m;   // each block takes $5 off
 
-        // UC7 step 1 + alternate flow 1a: 1 point per whole dollar, only for an on-time return
+        // Earning: 1 point per whole dollar, only for an on-time return
         public int PointsEarned(decimal rentalFees, bool returnedOnTime)
         {
             if (!returnedOnTime || rentalFees <= 0)
@@ -22,7 +22,7 @@ namespace TrailKit.Application.Rules
             return (int)Math.Floor(rentalFees);   // $90.75 -> 90 points
         }
 
-        // UC7 step 5: every 100 points take $5 off
+        // Discount: every 100 points take $5 off
         public decimal DiscountFor(int points)
         {
             if (points < 0 || points % PointsPerBlock != 0)
@@ -33,7 +33,7 @@ namespace TrailKit.Application.Rules
             return points / PointsPerBlock * DollarsPerBlock;   // 400 -> 4 blocks -> $20
         }
 
-        // UC7 step 6: the most points a customer may use on one rental.
+        // The most points a customer may use on one rental.
         // Limited by the balance AND by the price, so the price never goes below $0.
         public int MaxPointsUsable(int balance, decimal rentalPrice)
         {
