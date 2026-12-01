@@ -8,11 +8,25 @@ using TrailKit.Infrastructure.Data;
 using TrailKit.Infrastructure.Repositories;
 using TrailKit.Application.Interfaces;
 using TrailKit.Domain.Services;
+using TrailKit.Infrastructure.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Configure gear image storage
+builder.Services.Configure<GearImageStorageOptions>(options =>
+{
+    options.StorageDirectory = Path.Combine(
+        builder.Environment.ContentRootPath,
+        "wwwroot",
+        "images",
+        "gear");
+});
+
+// Register image storage
+builder.Services.AddScoped<IGearImageStorage, GearImageStorage>();
 
 // ---- Database (Utsah): SQLite, connection string "TrailKitDb" in appsettings.json ----
 // The file name comes from appsettings.json. The code places it in App_Data inside the web project,
@@ -91,6 +105,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.UseStaticFiles();
 
 app.MapControllerRoute(
     name: "default",

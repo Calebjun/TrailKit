@@ -56,26 +56,42 @@ else
         @foreach (var gear in Model.Results)
         {
             <div class="gear-item">
-                <h3>@gear.Name</h3>
-                <p>Type: @gear.GearType</p>
-                <p>Daily Rate: @gear.DailyRate.ToString("C")</p>
-                <p>Status: @gear.Status</p>
                 
-                <a asp-controller="ManageGear"
-                   asp-action="Details"
-                   asp-route-id="@gear.Id"
-                   class="btn btn-primary">Details</a>
-                
-                <a asp-controller="ManageGear"
-                   asp-action="Edit"
-                   asp-route-id="@gear.Id"
-                   class="btn btn-secondary">Edit</a>
-                
-                <a asp-controller="ManageGear"
-                   asp-action="Delete"
-                   asp-route-id="@gear.Id"
-                   class="btn btn-danger">Delete</a>
-                
+                <div class="gear-image">
+                    @if (!string.IsNullOrWhiteSpace(gear.ImagePath))
+                    {
+                        <img src="@gear.ImagePath" alt="@gear.Name"/>
+                    }
+                    else
+                    {
+                        <img src="/images/gear/no-image.png" alt="No image available"/>
+                    }
+                    
+                </div>
+                    <div class="gear-details">
+                    <h3>@gear.Name</h3>
+                    <p>Type: @gear.GearType</p>
+                    <p>Daily Rate: @gear.DailyRate.ToString("C")</p>
+                    <p>Status: @gear.Status</p>
+                    
+                    <div class="btn-group">
+                        <a asp-controller="ManageGear"
+                           asp-action="Details"
+                           asp-route-id="@gear.Id"
+                           class="btn btn-primary">Details</a>
+
+                        <a asp-controller="ManageGear"
+                           asp-action="Edit"
+                           asp-route-id="@gear.Id"
+                           class="btn btn-secondary">Edit</a>
+
+                        <a asp-controller="ManageGear"
+                           asp-action="Delete"
+                           asp-route-id="@gear.Id"
+                           class="btn btn-danger">Delete</a>
+                    </div>
+                </div>
+
             </div>
         }
     </div>
