@@ -26,10 +26,25 @@ public class ManageGearController : Controller
     /// GET: /ManageGear
     /// Displays the gear catalog for management with optional search filters.
     /// </summary>
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(
+        GearSearchViewModel search,
+        CancellationToken cancellationToken)
     {
-        var gear = await _gearCatalogService.GetAllGearAsync(cancellationToken);
-        return View(gear);
+        var searchDto = new GearSearchDto
+        {
+            SearchTerm = search.SearchTerm,
+            GearType = search.GearType,
+            GearSpecificType = search.GearSpecificType,
+            Status = search.Status,
+            MinDailyRate = search.MinDailyRate,
+            MaxDailyRate = search.MaxDailyRate
+        };
+
+        var gear = await _gearCatalogService.SearchGearAsync(
+            searchDto, cancellationToken);
+
+        search.Results = gear;
+        return View(search);
     }
     
     
@@ -332,7 +347,7 @@ public class ManageGearController : Controller
     public async Task<IActionResult> Delete(
         int id, CancellationToken cancellationToken)
     {
-        var gear = await _gearCatalogService.GetGearByIdAsync(
+        var gear = await _gearCatalogService.GetGearForManagementByIdAsync(
             id, cancellationToken);
         
         if (gear == null)
