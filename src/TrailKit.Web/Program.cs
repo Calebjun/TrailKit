@@ -46,6 +46,8 @@ builder.Services.AddScoped<IRentalRepository, RentalRepository>();
 builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
 builder.Services.AddScoped<MaintenanceMonitor>();
 builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
+builder.Services.AddScoped<RentalChargeCalculator>();
+builder.Services.AddScoped<IRentalService, RentalService>();
 
 // ---- Cookie login ----
 builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>

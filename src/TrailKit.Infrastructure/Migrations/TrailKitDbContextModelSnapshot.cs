@@ -422,11 +422,26 @@ namespace TrailKit.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TrailKit.Domain.Entities.MaintenanceRecord", b =>
+                {
+                    b.HasOne("TrailKit.Domain.Entities.GearTypes.Gear", null)
+                        .WithMany()
+                        .HasForeignKey("GearId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TrailKit.Domain.Entities.Rental", b =>
                 {
                     b.HasOne("TrailKit.Domain.Entities.Customers.Customer", null)
                         .WithMany()
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TrailKit.Domain.Entities.GearTypes.Gear", null)
+                        .WithMany()
+                        .HasForeignKey("GearId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
