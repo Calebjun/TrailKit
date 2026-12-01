@@ -205,6 +205,32 @@ namespace TrailKit.Infrastructure.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("TrailKit.Domain.Entities.LoyaltyAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Balance")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HeldPoints")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LifetimePoints")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("LoyaltyAccounts", (string)null);
+                });
+
             modelBuilder.Entity("TrailKit.Domain.Entities.MaintenanceRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -418,6 +444,15 @@ namespace TrailKit.Infrastructure.Migrations
                     b.HasOne("TrailKit.Domain.Entities.Rental", null)
                         .WithOne()
                         .HasForeignKey("TrailKit.Domain.Entities.DepositHold", "RentalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TrailKit.Domain.Entities.LoyaltyAccount", b =>
+                {
+                    b.HasOne("TrailKit.Domain.Entities.Customers.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
