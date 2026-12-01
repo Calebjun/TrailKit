@@ -1,0 +1,259 @@
+// Author: Alison
+// Purpose: The service for managing the gear catalog, including adding, updating, deleting, and searching for gear items.
+
+using TrailKit.Application.Dtos.GearDTOs;
+using TrailKit.Application.Interfaces;
+using TrailKit.Domain.Entities.GearTypes;
+using TrailKit.Domain.Enums;
+using TrailKit.Domain.Services;
+
+namespace TrailKit.Application.Services;
+
+/// <summary>
+/// The service for managing the gear catalog.
+/// </summary>
+public class GearCatalogService
+{
+    private readonly IGearRepository _gearRepository;
+    private readonly GearRateCalculator _gearRateCalculator;
+    
+    /// <summary>
+    /// Dependency injection constructor for the GearCatalogService.
+    /// </summary>
+    public GearCatalogService(IGearRepository gearRepository, GearRateCalculator gearRateCalculator)
+    {
+        _gearRepository = gearRepository;
+        _gearRateCalculator = gearRateCalculator;
+    }
+
+    #region Customer Operations
+
+    /// <summary>
+    /// Get all gear items from the catalog.
+    /// </summary>
+    public async Task<IReadOnlyList<GearDto>> GetAllGearAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var gearItems = await _gearRepository.GetAllGearAsync(
+            cancellationToken);
+        
+        return gearItems.Select(MapToDto).ToList();
+    }
+    
+    /// <summary>
+    /// Get a gear item by its ID.
+    /// </summary>
+    public async Task<GearDto> GetGearByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        var gearItem = await _gearRepository.GetGearByIdAsync(
+            id, cancellationToken);
+        
+        if (gearItem == null)
+        {
+            throw new KeyNotFoundException($"Gear item with ID {id} not found.");
+        }
+        
+        return MapToDto(gearItem);
+    }
+    
+    /// <summary>
+    /// Searches for gear items based on the provided search criteria.
+    /// </summary>
+    public async Task<IReadOnlyList<GearDto>> SearchGearAsync(
+        GearSearchDto search,
+        CancellationToken cancellationToken = default)
+    {
+       if (search.MinDailyRate < 0 || search.MaxDailyRate < 0)
+       {
+           throw new ArgumentException("Daily rates cannot be negative.");
+       }
+       
+       if (search.MinDailyRate.HasValue &&
+           search.MaxDailyRate.HasValue &&
+           search.MinDailyRate > search.MaxDailyRate)
+       {
+           throw new ArgumentException("MinDailyRate cannot be greater than MaxDailyRate.");
+       }
+       
+       var gearItems = await _gearRepository.SearchGearAsync(
+           search, cancellationToken);
+       
+       return gearItems.Select(MapToDto).ToList();
+    }
+    
+    /// <summary>
+    /// Retrieves all available gear items from the catalog.
+    /// </summary>
+    public async Task<IReadOnlyList<GearDto>> GetAvailableGearAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var gearItems = await _gearRepository.GetAvailableGearAsync(cancellationToken);
+        return gearItems.Select(MapToDto).ToList();
+    }
+
+    #endregion
+
+    #region Management Operations
+    /// <summary>
+    /// Adds a new kayak to the gear catalog.
+    /// </summary>
+    public async Task<int> AddKayakAsync(
+        CreateKayakDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var kayak = new Kayak(
+            dto.SerialNumber,
+            dto.Name,
+            dto.Description,
+            dto.PurchasePrice,
+            dto.Lifespan,
+            dto.KayakType,
+            dto.SeatingStyle,
+            dto.NumSeats,
+            dto.WeightCapacity,
+            dto.Length);
+        
+        kayak.RecalculateDailyRate(_gearRateCalculator);
+        
+        return await SaveNewGearAsync(kayak, cancellationToken);
+    }
+    
+    /// <summary>
+    /// Adds a new tent to the gear catalog.
+    /// </summary>
+    public async Task<int> AddTentAsync(
+        CreateTentDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var tent = new Tent(
+            dto.SerialNumber,
+            dto.Name,
+            dto.Description,
+            dto.PurchasePrice,
+            dto.Lifespan,
+            dto.TentType,
+            dto.SleepingCapacity,
+            dto.Weight);
+        
+        tent.RecalculateDailyRate(_gearRateCalculator);
+        
+        return await SaveNewGearAsync(tent, cancellationToken);
+    }
+    
+    /// <summary>
+    /// Adds a new bike to the gear catalog.
+    /// </summary>
+    public async Task<int> AddBikeAsync(
+        CreateBikeDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var bike = new Bike(
+            dto.SerialNumber,
+            dto.Name,
+            dto.Description,
+            dto.PurchasePrice,
+            dto.Lifespan,
+            dto.BikeType,
+            dto.AgeGroup,
+            dto.Size);
+        
+        bike.RecalculateDailyRate(_gearRateCalculator);
+        
+        return await SaveNewGearAsync(bike, cancellationToken);
+    }
+    
+    /// <summary>
+    /// Saves a new gear item to the repository after checking for duplicate serial numbers.
+    /// </summary>
+    private async Task<int> SaveNewGearAsync(
+        Gear gear,
+        CancellationToken cancellationToken = default)
+    {
+        bool exists = await _gearRepository.GearSerialNumberExistsAsync(
+            gear.SerialNumber, cancellationToken);
+
+        if (exists)
+        {
+            throw new InvalidOperationException(
+                $"A gear item with serial number '{gear.SerialNumber}' already exists.");
+        }
+        
+        await _gearRepository.AddGearAsync(gear, cancellationToken);
+        await _gearRepository.SaveChangesAsync(cancellationToken);
+        
+        return gear.Id;
+    }
+    
+    /// <summary>
+    /// Updates an existing gear item in the catalog.
+    /// </summary>
+    public async Task<bool> UpdateGearAsync(
+        int id,
+        UpdateGearDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        
+        var gear = await _gearRepository.GetGearByIdAsync(id, cancellationToken);
+        
+        if (gear == null)
+        {
+           return false;
+        }
+        
+        gear.UpdateDetails(
+            dto.Name,
+            dto.Description,
+            dto.PurchasePrice,
+            dto.Lifespan);
+        
+        gear.RecalculateDailyRate(_gearRateCalculator);
+        
+        await _gearRepository.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
+    
+    /// <summary>
+    /// Deletes a gear item from the catalog by its ID.
+    /// </summary>
+    public async Task<bool> DeleteGearAsync(
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        var gear = await _gearRepository.GetGearByIdAsync(id, cancellationToken);
+        
+        if (gear == null)
+        {
+            return false;
+        }
+        
+        await _gearRepository.DeleteGearAsync(gear, cancellationToken);
+        await _gearRepository.SaveChangesAsync(cancellationToken);
+        
+        return true;
+    }
+
+    #endregion
+    
+    #region Helper Methods
+    /// <summary>
+    /// Maps a Gear entity to a GearDto for data transfer.
+    /// </summary>
+    private static GearDto MapToDto(Gear gear)
+    {
+        return new GearDto(
+            gear.Id,
+            gear.SerialNumber,
+            gear.Name,
+            gear.Description,
+            gear.DailyRate,
+            gear.Status,
+            gear.GetType().Name
+        );
+    }
+    
+    #endregion
+}
