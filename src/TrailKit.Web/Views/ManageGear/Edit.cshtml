@@ -1,0 +1,44 @@
+@model TrailKit.Web.Models.GearViewModels.UpdateGearViewModel
+
+@{
+    ViewData["Title"] = "Edit Gear";
+}
+
+<h2>Edit Gear Name and Description</h2>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    
+    <input type="hidden" asp-for="Id" />
+    
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Name</label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Trek Marlin 7" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control" placeholder="e.g. A versatile mountain bike suitable for trails and city riding."></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="PurchasePrice" class="form-label">Purchase Price</label>
+        <input asp-for="PurchasePrice" class="form-control" placeholder="e.g. 499.99" />
+        <span asp-validation-for="PurchasePrice" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Lifespan" class="form-label">Lifespan (in years)</label>
+        <input asp-for="Lifespan" class="form-control" placeholder="e.g. 5" />
+        <span asp-validation-for="Lifespan" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

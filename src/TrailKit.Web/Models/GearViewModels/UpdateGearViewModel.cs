@@ -11,8 +11,12 @@ public class UpdateGearViewModel
     
     [Required]
     [StringLength(100)]
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
     
     [StringLength(500)]
     public string? Description { get; set; }
+    
+    public decimal PurchasePrice { get; set; }
+    
+    public int Lifespan { get; set; }
 }
