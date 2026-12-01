@@ -1,12 +1,180 @@
+@* Layan: welcome page. Guests see what TrailKit is; signed-in users see
+   "Welcome, name" and a card for every feature they can use. *@
+@using System.Security.Claims
+@using TrailKit.Application.Services
+@inject ILoyaltyService Loyalty
 @{
     ViewData["Title"] = "Home";
+    bool signedIn = User.Identity?.IsAuthenticated == true;
+    string name = User.Identity?.Name ?? "";
 }
-<div class="py-5">
-    <h1 class="display-5">Rent the gear. Skip the storage.</h1>
-    <p class="lead col-lg-7">Tents, kayaks and bikes for your next trip. Check availability and reserve online.</p>
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <a class="btn btn-success btn-lg me-2" asp-controller="Customers" asp-action="Register">Create an account</a>
-        <a class="btn btn-outline-secondary btn-lg" asp-controller="Customers" asp-action="Login">Log in</a>
-    }
-</div>
+
+@if (!signedIn)
+{
+    <section class="tk-hero mb-5">
+        <div class="row align-items-center">
+        <div class="col-lg-7">
+            <h1 class="display-5 mb-3">Rent the gear. Skip the storage.</h1>
+            <p class="lead mb-4">Tents, kayaks and bikes for your next trip. Check availability, reserve online and earn points every time you return on time.</p>
+            <a class="btn btn-light btn-lg me-2" asp-controller="Customers" asp-action="Register">Create an account</a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Customers" asp-action="Login">Log in</a>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block text-end">
+            <img src="~/images/trail-hero.svg" class="tk-hero-img" alt="Mountains, a lake, a tent and a kayak" />
+        </div>
+        </div>
+    </section>
+
+    <h2 class="tk-section-title">What you can rent</h2>
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <a class="tk-feature" asp-controller="GearCatalog" asp-action="Index" asp-route-GearType="Tent">
+                <div class="tk-icon">⛺</div>
+                <h3>Tents</h3>
+                <p>From light backpacking tents to family domes. Up to 14 days.</p>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="tk-feature" asp-controller="GearCatalog" asp-action="Index" asp-route-GearType="Kayak">
+                <div class="tk-icon">🛶</div>
+                <h3>Kayaks</h3>
+                <p>Stable recreational and touring kayaks. Up to 5 days.</p>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="tk-feature" asp-controller="GearCatalog" asp-action="Index" asp-route-GearType="Bike">
+                <div class="tk-icon">🚲</div>
+                <h3>Bikes</h3>
+                <p>Mountain, road and hybrid bikes. Up to 7 days.</p>
+            </a>
+        </div>
+    </div>
+}
+else if (User.IsInRole("Customer"))
+{
+    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int customerId);
+    var rewards = Loyalty.GetRewards(customerId);
+
+    <section class="tk-hero mb-4">
+        <div class="row align-items-center">
+        <div class="col-lg-7">
+            <p class="mb-1 text-uppercase small" style="letter-spacing:.08em;opacity:.8;">Welcome back</p>
+            <h1 class="display-6 mb-2">Welcome, @name!</h1>
+            <p class="lead mb-0">You have <strong>@rewards.Balance points</strong> (@rewards.Tier tier). Ready for your next trip?</p>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block text-end">
+            <img src="~/images/trail-hero.svg" class="tk-hero-img" alt="Mountains, a lake, a tent and a kayak" />
+        </div>
+        </div>
+    </section>
+
+    <h2 class="tk-section-title">Everything you can do</h2>
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="GearCatalog" asp-action="Index">
+                <div class="tk-icon">🔎</div>
+                <h3>Browse gear</h3>
+                <p>Search tents, kayaks and bikes by type and price.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="Reservation" asp-action="Reserve">
+                <div class="tk-icon">📝</div>
+                <h3>Reserve gear</h3>
+                <p>Pick your dates, see the price and deposit, and use your points.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="Reservation" asp-action="Calendar">
+                <div class="tk-icon">📅</div>
+                <h3>Gear calendar</h3>
+                <p>See which days an item is free before you reserve.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="Reservation" asp-action="MyReservations">
+                <div class="tk-icon">🎒</div>
+                <h3>My reservations</h3>
+                <p>Check your upcoming and past reservations, or cancel one.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="Loyalty" asp-action="Rewards">
+                <div class="tk-icon">⭐</div>
+                <h3>Rewards</h3>
+                <p>@rewards.Balance points to spend. 100 points = $5 off.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="Customers" asp-action="MyAccount">
+                <div class="tk-icon">👤</div>
+                <h3>My account</h3>
+                <p>Your details, rental history and charges.</p>
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <section class="tk-hero mb-4">
+        <div class="row align-items-center">
+        <div class="col-lg-7">
+            <p class="mb-1 text-uppercase small" style="letter-spacing:.08em;opacity:.8;">Staff area</p>
+            <h1 class="display-6 mb-2">Welcome, @name!</h1>
+            <p class="lead mb-0">Here is everything you can manage today.</p>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block text-end">
+            <img src="~/images/trail-hero.svg" class="tk-hero-img" alt="Mountains, a lake, a tent and a kayak" />
+        </div>
+        </div>
+    </section>
+
+    <h2 class="tk-section-title">Your tools</h2>
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="Counter" asp-action="Pickup">
+                <div class="tk-icon">🧾</div>
+                <h3>Pickup desk</h3>
+                <p>Hand out reserved gear and take the deposit.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="Maintenance" asp-action="Index">
+                <div class="tk-icon">🔧</div>
+                <h3>Maintenance</h3>
+                <p>See gear that needs service and log repairs.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <a class="tk-feature" asp-controller="GearCatalog" asp-action="Index">
+                <div class="tk-icon">🔎</div>
+                <h3>Browse gear</h3>
+                <p>Search the catalog like a customer sees it.</p>
+            </a>
+        </div>
+        @if (User.IsInRole("Manager"))
+        {
+            <div class="col-sm-6 col-lg-4">
+                <a class="tk-feature" asp-controller="ManageGear" asp-action="Index">
+                    <div class="tk-icon">🏕️</div>
+                    <h3>Manage gear</h3>
+                    <p>Add, edit and remove tents, kayaks and bikes.</p>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <a class="tk-feature" asp-controller="Customers" asp-action="Manage">
+                    <div class="tk-icon">👥</div>
+                    <h3>Customers</h3>
+                    <p>Look up customers, standing and charges.</p>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <a class="tk-feature" asp-controller="Customers" asp-action="CreateStaff">
+                    <div class="tk-icon">➕</div>
+                    <h3>Add staff</h3>
+                    <p>Create counter staff accounts.</p>
+                </a>
+            </div>
+        }
+    </div>
+}
