@@ -4,20 +4,26 @@
     ViewData["Title"] = "Gear Calendar";
 }
 
-<h1 class="h3 mb-3">Gear Calendar</h1>
+<h1 class="h3 mb-1">Gear Calendar</h1>
+<p class="text-muted mb-4">Pick an item to see which days are free this week, then reserve a free day.</p>
 
 @* Pick the gear (GET form: it only reads, so the choice shows in the URL) *@
-<form asp-action="Calendar" method="get" class="row g-2 mb-4">
-    <div class="col-md-6">
-        <select name="gearId" asp-items="Model.GearList" class="form-select">
-            <option value="">-- choose gear --</option>
-        </select>
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="Calendar" method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label for="gearId" class="form-label">Gear</label>
+                <select id="gearId" name="gearId" asp-items="Model.GearList" class="form-select">
+                    <option value="">-- choose gear --</option>
+                </select>
+            </div>
+            <input type="hidden" name="weekStart" value="@Model.WeekStart.ToString("yyyy-MM-dd")" />
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Show</button>
+            </div>
+        </form>
     </div>
-    <input type="hidden" name="weekStart" value="@Model.WeekStart.ToString("yyyy-MM-dd")" />
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Show</button>
-    </div>
-</form>
+</div>
 
 @if (Model.GearId == 0)
 {
@@ -25,48 +31,51 @@
 }
 else
 {
-    @* The 7 days *@
-    <div id="calendarDays" class="row g-2 mb-3">
-        @foreach (var day in Model.Days)
-        {
-            <div class="col">
-                @if (day.IsBooked)
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="changeWeek(-7)">&laquo; Previous week</button>
+            <span class="fw-semibold">7 days</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="changeWeek(7)">Next week &raquo;</button>
+        </div>
+        <div class="card-body">
+            @* The 7 days *@
+            <div id="calendarDays" class="row row-cols-2 row-cols-md-4 row-cols-lg-7 g-2">
+                @foreach (var day in Model.Days)
                 {
-                    <div class="card text-center border-danger h-100">
-                        <div class="card-body p-2">
-                            <div class="fw-bold">@day.Date.ToString("ddd")</div>
-                            <div>@day.Date.ToString("MMM d")</div>
-                            <span class="badge bg-danger mt-2">Booked</span>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="card text-center border-success h-100">
-                        <div class="card-body p-2">
-                            <div class="fw-bold">@day.Date.ToString("ddd")</div>
-                            <div>@day.Date.ToString("MMM d")</div>
-                            <span class="badge bg-success mt-2">Free</span>
-                            <div class="mt-2">
-                                <a class="btn btn-sm btn-outline-success"
-                                   asp-action="Reserve"
-                                   asp-route-gearId="@Model.GearId"
-                                   asp-route-pickup="@day.Date.ToString("yyyy-MM-dd")"
-                                   asp-route-returnDate="@day.Date.AddDays(1).ToString("yyyy-MM-dd")">
-                                    Reserve
-                                </a>
+                    <div class="col">
+                        @if (day.IsBooked)
+                        {
+                            <div class="card text-center border-danger h-100">
+                                <div class="card-body p-2">
+                                    <div class="fw-bold">@day.Date.ToString("ddd")</div>
+                                    <div class="text-muted small">@day.Date.ToString("MMM d")</div>
+                                    <span class="badge bg-danger mt-2">Booked</span>
+                                </div>
                             </div>
-                        </div>
+                        }
+                        else
+                        {
+                            <div class="card text-center border-success h-100">
+                                <div class="card-body p-2">
+                                    <div class="fw-bold">@day.Date.ToString("ddd")</div>
+                                    <div class="text-muted small">@day.Date.ToString("MMM d")</div>
+                                    <span class="badge bg-success mt-2">Free</span>
+                                    <div class="mt-2">
+                                        <a class="btn btn-sm btn-outline-success"
+                                           asp-action="Reserve"
+                                           asp-route-gearId="@Model.GearId"
+                                           asp-route-pickup="@day.Date.ToString("yyyy-MM-dd")"
+                                           asp-route-returnDate="@day.Date.AddDays(1).ToString("yyyy-MM-dd")">
+                                            Reserve
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
                     </div>
                 }
             </div>
-        }
-    </div>
-
-    @* Move one week back or forward *@
-    <div class="d-flex justify-content-between">
-        <button type="button" class="btn btn-outline-secondary" onclick="changeWeek(-7)">&laquo; Previous week</button>
-        <button type="button" class="btn btn-outline-secondary" onclick="changeWeek(7)">Next week &raquo;</button>
+        </div>
     </div>
 }
 
@@ -88,13 +97,15 @@ else
                     var date = result[i].date.substring(0, 10);
 
                     if (result[i].isBooked) {
-                        html += '<div class="col"><div class="card text-center border-danger p-2">'
-                              + date + '<br><span class="badge bg-danger">Booked</span></div></div>';
+                        html += '<div class="col"><div class="card text-center border-danger h-100"><div class="card-body p-2">'
+                              + '<div class="fw-bold">' + date + '</div>'
+                              + '<span class="badge bg-danger mt-2">Booked</span></div></div></div>';
                     } else {
-                        html += '<div class="col"><div class="card text-center border-success p-2">'
-                              + date + '<br><span class="badge bg-success">Free</span>'
-                              + '<a class="btn btn-sm btn-outline-success mt-2" href="/Reservation/Reserve?gearId=' + gearId + '&pickup=' + date + '">Reserve</a>'
-                              + '</div></div>';
+                        html += '<div class="col"><div class="card text-center border-success h-100"><div class="card-body p-2">'
+                              + '<div class="fw-bold">' + date + '</div>'
+                              + '<span class="badge bg-success mt-2">Free</span>'
+                              + '<div class="mt-2"><a class="btn btn-sm btn-outline-success" href="/Reservation/Reserve?gearId=' + gearId + '&pickup=' + date + '">Reserve</a></div>'
+                              + '</div></div></div>';
                     }
                 }
 
