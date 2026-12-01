@@ -35,9 +35,9 @@ namespace TrailKit.Web.Controllers
         /// GET /Reservation/MyReservations: the signed-in customer's reservations.
         /// </summary>
         /// <returns>The My Reservations page.</returns>
-        public IActionResult MyReservations()
+        public async Task<IActionResult> MyReservations()
         {
-            return View(_reservationService.GetMyReservations(GetCustomerId()));
+            return View(await _reservationService.GetMyReservationsAsync(GetCustomerId()));
         }
 
         /// <summary>

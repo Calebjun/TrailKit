@@ -48,11 +48,11 @@ namespace TrailKit.Application.Services
         Task<ServiceResult<ReservationDto>> ReserveAsync(int customerId, ReservationInputDto input);
 
         /// <summary>
-        /// Gets all reservations of a customer for the My Reservations page.
+        /// Gets all reservations of a customer for the My Reservations page, with the gear names.
         /// </summary>
         /// <param name="customerId">The signed-in customer.</param>
         /// <returns>The customer's reservations.</returns>
-        List<ReservationDto> GetMyReservations(int customerId);
+        Task<List<ReservationDto>> GetMyReservationsAsync(int customerId);
 
         /// <summary>
         /// Cancels a Pending reservation that belongs to the customer.
@@ -242,17 +242,26 @@ namespace TrailKit.Application.Services
         }
 
         /// <summary>
-        /// Gets all reservations of a customer for the My Reservations page.
+        /// Gets all reservations of a customer for the My Reservations page, with the gear names.
         /// </summary>
         /// <param name="customerId">The signed-in customer.</param>
         /// <returns>The customer's reservations.</returns>
-        public List<ReservationDto> GetMyReservations(int customerId)
+        public async Task<List<ReservationDto>> GetMyReservationsAsync(int customerId)
         {
             var list = new List<ReservationDto>();
 
             foreach (Reservation reservation in _reservationRepository.GetReservationsForCustomer(customerId))
             {
-                list.Add(ToDto(reservation));
+                ReservationDto dto = ToDto(reservation);
+
+                // Show the real gear name (Alison's gear repository) instead of "Gear #5"
+                Gear? gear = await _gearRepository.GetGearByIdAsync(reservation.GearId);
+                if (gear != null)
+                {
+                    dto.GearName = gear.Name;
+                }
+
+                list.Add(dto);
             }
 
             return list;

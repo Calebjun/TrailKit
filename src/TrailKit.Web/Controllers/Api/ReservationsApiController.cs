@@ -54,10 +54,10 @@ namespace TrailKit.Web.Controllers.Api
         /// </summary>
         /// <returns>JSON list of reservations.</returns>
         [HttpGet("mine")]
-        public ActionResult<List<ReservationDto>> GetMine()
+        public async Task<ActionResult<List<ReservationDto>>> GetMine()
         {
             int customerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            return Ok(_reservationService.GetMyReservations(customerId));
+            return Ok(await _reservationService.GetMyReservationsAsync(customerId));
         }
     }
 }
