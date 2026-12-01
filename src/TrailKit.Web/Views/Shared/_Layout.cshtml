@@ -31,6 +31,8 @@
                             <li class="nav-item"><a class="nav-link" asp-controller="Reservation" asp-action="Calendar">Gear Calendar</a></li>
                             @* Layan: UC1 My Reservations link *@
                             <li class="nav-item"><a class="nav-link" asp-controller="Reservation" asp-action="MyReservations">My Reservations</a></li>
+                            @* Layan: UC7 Rewards link *@
+                            <li class="nav-item"><a class="nav-link" asp-controller="Loyalty" asp-action="Rewards">Rewards</a></li>
                         }
                         @if (User.IsInRole("Manager"))
                         {
