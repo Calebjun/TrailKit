@@ -1,0 +1,92 @@
+@model TrailKit.Web.Models.GearViewModels.CreateBikeViewModel
+
+@{
+    ViewData["Title"] = "Add New Bike";
+}
+
+<h1>Add New Bike</h1>
+
+<form asp-action="CreateBike" method="post">
+    
+    <div asp-validation-summary="ModelOnly"></div>
+    
+    <div>
+        <label asp-for="SerialNumber">Serial Number</label>
+        <input asp-for="SerialNumber" placeholder="e.g. B-12345" />
+        <span asp-validation-for="SerialNumber"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" placeholder="e.g. Trek Marlin 7" />
+        <span asp-validation-for="Name"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Description">Description</label>
+        <textarea asp-for="Description" placeholder="Optional"></textarea>
+    </div>
+    
+    <div>
+        <label asp-for="PurchasePrice">Purchase Price ($)</label>
+        <input asp-for="PurchasePrice" placeholder="e.g. 1299.99" />
+        <span asp-validation-for="PurchasePrice"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Lifespan">Lifespan (years)</label>
+        <input asp-for="Lifespan" placeholder="e.g. 5"/>
+        <span asp-validation-for="Lifespan"></span>
+    </div>
+    
+    <div>
+        <label asp-for="BikeType">Bike Type</label>
+        
+        <select asp-for="BikeType">
+            <option value="">-- Select Bike Type --</option>
+            <option value="Everyday">Everyday</option>
+            <option value="Road">Road</option>
+            <option value="Gravel">Gravel</option>
+            <option value="Mountain">Mountain</option>
+            <option value="BMX">BMX</option>
+        </select>
+        
+        <span asp-validation-for="BikeType"></span>
+    </div>
+    
+    <div>
+        <label asp-for="AgeGroup"></label>
+        
+        <select asp-for="AgeGroup">
+            <option value="">-- Select Age Group --</option>
+            <option value="Infants">Infants</option>
+            <option value="Children">Children</option>
+            <option value="Youth">Youth</option>
+            <option value="Adults">Adults</option>
+        </select>
+        
+        <span asp-validation-for="AgeGroup"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Size"></label>
+        
+        <select asp-for="Size">
+            <option value="">-- Select Size --</option>
+            <option value="X-Small">Extra Small</option>
+            <option value="Small">Small</option>
+            <option value="Medium">Medium</option>
+            <option value="Large">Large</option>
+            <option value="X-Large">X-Large</option>
+        </select>
+        
+        <span asp-validation-for="Size"></span>
+    </div>
+    
+    <button type="submit">Add Bike</button>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
