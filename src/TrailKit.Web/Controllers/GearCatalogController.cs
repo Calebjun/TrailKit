@@ -22,7 +22,7 @@ public class GearCatalogController : Controller
     
     /// <summary>
     /// Displays the gear catalog with optional search filters.
-    /// i.e. GET: /Gear
+    /// i.e. GET: /GearCatalog
     /// </summary>
     /// <param name="search">The search criteria for filtering the gear catalog.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
@@ -51,7 +51,7 @@ public class GearCatalogController : Controller
     
     /// <summary>
     /// Displays the details of a specific gear item.
-    /// i.e. GET: /Gear/Details/[id]
+    /// i.e. GET: /GearCatalog/Details/[id]
     /// </summary>
     /// <param name="id">The ID of the gear item.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
