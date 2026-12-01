@@ -45,6 +45,7 @@ namespace TrailKit.Web.Controllers
             if (pickup != null)
             {
                 model.Input.PickupDate = pickup.Value;
+                model.Input.ReturnDate = pickup.Value.AddDays(1);   // default: return the next day
             }
             if (returnDate != null)
             {

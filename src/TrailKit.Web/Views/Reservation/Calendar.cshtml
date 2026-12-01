@@ -26,7 +26,7 @@
 else
 {
     @* The 7 days *@
-    <div class="row g-2 mb-3">
+    <div id="calendarDays" class="row g-2 mb-3">
         @foreach (var day in Model.Days)
         {
             <div class="col">
@@ -65,17 +65,42 @@ else
 
     @* Move one week back or forward *@
     <div class="d-flex justify-content-between">
-        <a class="btn btn-outline-secondary"
-           asp-action="Calendar"
-           asp-route-gearId="@Model.GearId"
-           asp-route-weekStart="@Model.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")">
-            &laquo; Previous week
-        </a>
-        <a class="btn btn-outline-secondary"
-           asp-action="Calendar"
-           asp-route-gearId="@Model.GearId"
-           asp-route-weekStart="@Model.WeekStart.AddDays(7).ToString("yyyy-MM-dd")">
-            Next week &raquo;
-        </a>
+        <button type="button" class="btn btn-outline-secondary" onclick="changeWeek(-7)">&laquo; Previous week</button>
+        <button type="button" class="btn btn-outline-secondary" onclick="changeWeek(7)">Next week &raquo;</button>
     </div>
+}
+
+@section Scripts {
+    <script>
+        var gearId = @Model.GearId;
+        var weekStart = "@Model.WeekStart.ToString("yyyy-MM-dd")";
+
+        // Move the week by 7 days, then ask the API for the new 7 days
+        function changeWeek(days) {
+            var d = new Date(weekStart);
+            d.setUTCDate(d.getUTCDate() + days);
+            weekStart = d.toISOString().substring(0, 10);
+
+            $.getJSON("/api/reservations/calendar/" + gearId + "?weekStart=" + weekStart, function (result) {
+                var html = "";
+
+                for (var i = 0; i < result.length; i++) {
+                    var date = result[i].date.substring(0, 10);
+
+                    if (result[i].isBooked) {
+                        html += '<div class="col"><div class="card text-center border-danger p-2">'
+                              + date + '<br><span class="badge bg-danger">Booked</span></div></div>';
+                    } else {
+                        html += '<div class="col"><div class="card text-center border-success p-2">'
+                              + date + '<br><span class="badge bg-success">Free</span>'
+                              + '<a class="btn btn-sm btn-outline-success mt-2" href="/Reservation/Reserve?gearId=' + gearId + '&pickup=' + date + '">Reserve</a>'
+                              + '</div></div>';
+                    }
+                }
+
+                $("#calendarDays").html(html);
+                weekStart = result[0].date.substring(0, 10);
+            });
+        }
+    </script>
 }
