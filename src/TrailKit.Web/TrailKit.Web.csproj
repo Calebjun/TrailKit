@@ -10,6 +10,7 @@
 	  <Features>$(Features);use-roslyn-tokenizer=false</Features>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UseRazorSourceGenerator>false</UseRazorSourceGenerator>
   </PropertyGroup>
 
   <ItemGroup>
