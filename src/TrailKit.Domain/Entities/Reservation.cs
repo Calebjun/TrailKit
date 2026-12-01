@@ -23,6 +23,12 @@ namespace TrailKit.Domain.Entities
         /// <summary>The deposit taken at pickup.</summary>
         private decimal _depositAmount;
 
+        /// <summary>Loyalty points used on this reservation (UC7).</summary>
+        private int _pointsUsed;
+
+        /// <summary>The discount the points gave, in dollars (UC7).</summary>
+        private decimal _discountAmount;
+
         /// <summary>The primary key of the reservation.</summary>
         [Key]
         public int Id { get; set; }
@@ -80,6 +86,38 @@ namespace TrailKit.Domain.Entities
                     throw new ArgumentOutOfRangeException(nameof(value), "Deposit amount cannot be negative.");
                 }
                 _depositAmount = value;
+            }
+        }
+
+        /// <summary>
+        /// Loyalty points used on this reservation (UC7). It can't be negative.
+        /// </summary>
+        public int PointsUsed
+        {
+            get { return _pointsUsed; }
+            set
+            {
+                if (value < 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), "Points used cannot be negative.");
+                }
+                _pointsUsed = value;
+            }
+        }
+
+        /// <summary>
+        /// The discount the points gave, in dollars (UC7). It can't be negative.
+        /// </summary>
+        public decimal DiscountAmount
+        {
+            get { return _discountAmount; }
+            set
+            {
+                if (value < 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), "Discount cannot be negative.");
+                }
+                _discountAmount = value;
             }
         }
 

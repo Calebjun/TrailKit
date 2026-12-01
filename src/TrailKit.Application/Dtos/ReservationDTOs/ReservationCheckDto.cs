@@ -26,6 +26,21 @@ namespace TrailKit.Application.Dtos.ReservationDTOs
         /// <summary>The deposit for this gear type.</summary>
         public decimal DepositAmount { get; set; }
 
+        /// <summary>The customer's loyalty points balance (UC7).</summary>
+        public int PointsBalance { get; set; }
+
+        /// <summary>The most points the customer may use on this rental (UC7).</summary>
+        public int MaxPointsUsable { get; set; }
+
+        /// <summary>The points used on this rental (UC7).</summary>
+        public int PointsUsed { get; set; }
+
+        /// <summary>The discount the points give, in dollars (UC7).</summary>
+        public decimal Discount { get; set; }
+
+        /// <summary>The rental price after the discount.</summary>
+        public decimal TotalPrice { get; set; }
+
         /// <summary>Suggestion: the next free pickup day for the same gear.</summary>
         public DateTime? NextFreePickup { get; set; }
 

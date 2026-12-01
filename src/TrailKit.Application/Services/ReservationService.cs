@@ -92,6 +92,12 @@ namespace TrailKit.Application.Services
         /// <summary>The maximum rental days rule.</summary>
         private readonly RentalPeriodRule _periodRule;
 
+        /// <summary>Loyalty points (Layan, UC7).</summary>
+        private readonly ILoyaltyService _loyaltyService;
+
+        /// <summary>The loyalty money rules (UC7).</summary>
+        private readonly LoyaltyCalculator _loyaltyCalculator;
+
         /// <summary>
         /// Creates the service. ASP.NET Core passes in every dependency (dependency injection).
         /// </summary>
@@ -99,13 +105,18 @@ namespace TrailKit.Application.Services
         /// <param name="gearRepository">Gear data access.</param>
         /// <param name="customerService">Customer standing check.</param>
         /// <param name="periodRule">The maximum rental days rule.</param>
+        /// <param name="loyaltyService">Loyalty points (UC7).</param>
+        /// <param name="loyaltyCalculator">The loyalty money rules (UC7).</param>
         public ReservationService(IReservationRepository reservationRepository, IGearRepository gearRepository,
-                                  ICustomerService customerService, RentalPeriodRule periodRule)
+                                  ICustomerService customerService, RentalPeriodRule periodRule,
+                                  ILoyaltyService loyaltyService, LoyaltyCalculator loyaltyCalculator)
         {
             _reservationRepository = reservationRepository;
             _gearRepository = gearRepository;
             _customerService = customerService;
             _periodRule = periodRule;
+            _loyaltyService = loyaltyService;
+            _loyaltyCalculator = loyaltyCalculator;
         }
 
         /// <summary>
@@ -205,6 +216,29 @@ namespace TrailKit.Application.Services
             check.Days = days;
             check.RentalPrice = gear.DailyRate * days;
             check.DepositAmount = gear.GetGearPolicy().DepositAmount;
+
+            // Loyalty points (UC7): blocks of 100, never more than the balance or the price allows
+            check.PointsBalance = _loyaltyService.GetRewards(customerId).Balance;
+            check.MaxPointsUsable = _loyaltyService.GetMaxPointsUsable(customerId, check.RentalPrice);
+
+            if (input.PointsToUse > 0)
+            {
+                if (input.PointsToUse % LoyaltyCalculator.PointsPerBlock != 0)
+                {
+                    check.Message = "Points must be used in blocks of 100.";
+                    return check;
+                }
+                if (input.PointsToUse > check.MaxPointsUsable)
+                {
+                    check.Message = "You can use at most " + check.MaxPointsUsable + " points on this rental.";
+                    return check;
+                }
+
+                check.PointsUsed = input.PointsToUse;
+                check.Discount = _loyaltyCalculator.DiscountFor(input.PointsToUse);
+            }
+
+            check.TotalPrice = check.RentalPrice - check.Discount;
             check.IsAllowed = true;
             return check;
         }
@@ -224,6 +258,16 @@ namespace TrailKit.Application.Services
                 return ServiceResult<ReservationDto>.Fail(check.Message ?? "This reservation isn't allowed.");
             }
 
+            // Loyalty points (UC7): put them on hold now, they are spent at pickup
+            if (check.PointsUsed > 0)
+            {
+                ServiceResult<decimal> hold = _loyaltyService.HoldPoints(customerId, check.PointsUsed, check.RentalPrice);
+                if (!hold.Success)
+                {
+                    return ServiceResult<ReservationDto>.Fail(hold.Error ?? "Your points could not be used.");
+                }
+            }
+
             var reservation = new Reservation
             {
                 GearId = input.GearId,
@@ -231,7 +275,9 @@ namespace TrailKit.Application.Services
                 PickupDate = input.PickupDate,
                 ReturnDate = input.ReturnDate,
                 RentalPrice = check.RentalPrice,
-                DepositAmount = check.DepositAmount
+                DepositAmount = check.DepositAmount,
+                PointsUsed = check.PointsUsed,
+                DiscountAmount = check.Discount
             };
 
             _reservationRepository.AddReservation(reservation);   // Status starts as Pending
@@ -290,6 +336,13 @@ namespace TrailKit.Application.Services
 
             reservation.Cancel();
             _reservationRepository.UpdateReservation(reservation);
+
+            // Loyalty points (UC7): give back the points that were on hold
+            if (reservation.PointsUsed > 0)
+            {
+                _loyaltyService.ReleasePoints(customerId, reservation.PointsUsed);
+            }
+
             return ServiceResult.Ok();
         }
 
@@ -377,6 +430,8 @@ namespace TrailKit.Application.Services
                 Days = reservation.Days,
                 RentalPrice = reservation.RentalPrice,
                 DepositAmount = reservation.DepositAmount,
+                PointsUsed = reservation.PointsUsed,
+                Discount = reservation.DiscountAmount,
                 Status = reservation.Status.ToString(),
                 CanCancel = reservation.Status == ReservationStatus.Pending
             };

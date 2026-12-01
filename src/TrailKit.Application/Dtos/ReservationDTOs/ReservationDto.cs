@@ -29,6 +29,12 @@ namespace TrailKit.Application.Dtos.ReservationDTOs
         /// <summary>The deposit paid at pickup.</summary>
         public decimal DepositAmount { get; set; }
 
+        /// <summary>Loyalty points used on this reservation (UC7).</summary>
+        public int PointsUsed { get; set; }
+
+        /// <summary>The discount the points gave, in dollars (UC7).</summary>
+        public decimal Discount { get; set; }
+
         /// <summary>The status as text: Pending, Fulfilled or Cancelled.</summary>
         public string Status { get; set; } = string.Empty;
 

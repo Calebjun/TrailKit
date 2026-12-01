@@ -315,11 +315,17 @@ namespace TrailKit.Infrastructure.Migrations
                     b.Property<double>("DepositAmount")
                         .HasColumnType("REAL");
 
+                    b.Property<double>("DiscountAmount")
+                        .HasColumnType("REAL");
+
                     b.Property<int>("GearId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("PickupDate")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("PointsUsed")
+                        .HasColumnType("INTEGER");
 
                     b.Property<double>("RentalPrice")
                         .HasColumnType("REAL");

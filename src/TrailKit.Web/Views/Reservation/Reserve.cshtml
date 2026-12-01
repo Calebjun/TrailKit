@@ -33,6 +33,14 @@
                         <span asp-validation-for="Input.ReturnDate" class="text-danger"></span>
                     </div>
 
+                    @* Loyalty points (UC7) *@
+                    <div class="mb-3">
+                        <label asp-for="Input.PointsToUse" class="form-label"></label>
+                        <input asp-for="Input.PointsToUse" type="number" min="0" step="100" class="form-control" />
+                        <div class="form-text">Blocks of 100 points = $5 off. Leave 0 to pay full price.</div>
+                        <span asp-validation-for="Input.PointsToUse" class="text-danger"></span>
+                    </div>
+
                     <button type="submit" class="btn btn-primary">Check price</button>
                 </form>
             </div>
@@ -52,14 +60,26 @@
                         <tr><th>Dates</th><td>@Model.Input.PickupDate.ToString("MMM d") to @Model.Input.ReturnDate.ToString("MMM d, yyyy")</td></tr>
                         <tr><th>Days</th><td>@Model.Check.Days</td></tr>
                         <tr><th>Rental price</th><td>$@Model.Check.RentalPrice.ToString("0.00")</td></tr>
+                        @if (Model.Check.PointsUsed > 0)
+                        {
+                            <tr class="text-success"><th>Points discount (@Model.Check.PointsUsed points)</th><td>-$@Model.Check.Discount.ToString("0.00")</td></tr>
+                        }
+                        <tr class="fw-bold"><th>You pay</th><td>$@Model.Check.TotalPrice.ToString("0.00")</td></tr>
                         <tr><th>Deposit (paid at pickup)</th><td>$@Model.Check.DepositAmount.ToString("0.00")</td></tr>
                     </table>
+
+                    @* Loyalty points (UC7) *@
+                    <p class="text-muted">
+                        You have <strong>@Model.Check.PointsBalance</strong> points.
+                        You can use up to <strong>@Model.Check.MaxPointsUsable</strong> points on this rental.
+                    </p>
 
                     @* Confirm sends the same gear and dates again *@
                     <form asp-action="Confirm" method="post">
                         <input type="hidden" name="Input.GearId" value="@Model.Input.GearId" />
                         <input type="hidden" name="Input.PickupDate" value="@Model.Input.PickupDate.ToString("yyyy-MM-dd")" />
                         <input type="hidden" name="Input.ReturnDate" value="@Model.Input.ReturnDate.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" name="Input.PointsToUse" value="@Model.Input.PointsToUse" />
                         <button type="submit" class="btn btn-success">Confirm reservation</button>
                     </form>
                 </div>

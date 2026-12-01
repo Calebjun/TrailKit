@@ -20,6 +20,7 @@
             <th>Return</th>
             <th>Days</th>
             <th>Price</th>
+            <th>Points discount</th>
             <th>Deposit</th>
             <th>Status</th>
             <th></th>
@@ -28,7 +29,7 @@
     <tbody>
         @if (!Model.Any())
         {
-            <tr><td colspan="9">You have no reservations yet.</td></tr>
+            <tr><td colspan="10">You have no reservations yet.</td></tr>
         }
         @foreach (var r in Model)
         {
@@ -39,6 +40,12 @@
                 <td>@r.ReturnDate.ToString("MMM d, yyyy")</td>
                 <td>@r.Days</td>
                 <td>@r.RentalPrice.ToString("C")</td>
+                <td>
+                    @if (r.PointsUsed > 0)
+                    {
+                        <span class="text-success">-@r.Discount.ToString("C") (@r.PointsUsed pts)</span>
+                    }
+                </td>
                 <td>@r.DepositAmount.ToString("C")</td>
                 <td>@r.Status</td>
                 <td>

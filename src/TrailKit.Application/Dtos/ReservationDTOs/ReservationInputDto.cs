@@ -26,5 +26,10 @@ namespace TrailKit.Application.Dtos.ReservationDTOs
         [DataType(DataType.Date)]
         [Display(Name = "Return Date")]
         public DateTime ReturnDate { get; set; } = DateTime.Today.AddDays(2);
+
+        /// <summary>Loyalty points to use as a discount (UC7): 0, or blocks of 100.</summary>
+        [Range(0, 1000000, ErrorMessage = "Points can't be negative.")]
+        [Display(Name = "Points to use")]
+        public int PointsToUse { get; set; }
     }
 }
