@@ -13,30 +13,62 @@ namespace TrailKit.Web.Controllers;
 /// The controller to manage gear items used by management.
 /// </summary>
 [Authorize(Roles = "Manager")]
-public class GearManagementController : Controller
+public class ManageGearController : Controller
 {
     private readonly GearCatalogService _gearCatalogService;
     
-    public GearManagementController(GearCatalogService gearCatalogService)
+    public ManageGearController(GearCatalogService gearCatalogService)
     {
         _gearCatalogService = gearCatalogService;
     }
     
     /// <summary>
-    /// GET: /ManagementGear
+    /// GET: /ManageGear
     /// Displays the gear catalog for management with optional search filters.
     /// </summary>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var gear = await _gearCatalogService.GetAllGearAsync(cancellationToken);
         return View(gear);
     }
     
+    #region Create Gear Type Selection
+
+    /// <summary>
+    /// GET: /ManageGear/Create
+    /// </summary>
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    /// <summary>
+    /// POST: /ManageGear/Create
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Create(CreateGearViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        return model.GearType switch
+        {
+            "Kayak" => RedirectToAction(nameof(CreateKayak)),
+            "Tent" => RedirectToAction(nameof(CreateTent)),
+            "Bike" => RedirectToAction(nameof(CreateBike)),
+            _ => BadRequest("Invalid gear type selected.")
+        };
+    }
+    
+    #endregion
+    
     #region Create Kayak
     /// <summary>
-    /// GET: /ManagementGear/CreateKayak
+    /// GET: /ManageGear/CreateKayak
     /// </summary>
     [HttpGet]
     public IActionResult CreateKayak()
@@ -45,7 +77,7 @@ public class GearManagementController : Controller
     }
     
     /// <summary>
-    /// POST: /ManagementGear/CreateKayak
+    /// POST: /ManageGear/CreateKayak
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -92,7 +124,7 @@ public class GearManagementController : Controller
     #region Create Tent
     
     /// <summary>
-    /// GET: /ManagementGear/CreateTent
+    /// GET: /ManageGear/CreateTent
     /// </summary>
     [HttpGet]
     public IActionResult CreateTent()
@@ -101,7 +133,7 @@ public class GearManagementController : Controller
     }
 
     /// <summary>
-    /// POST: /ManagementGear/CreateTent
+    /// POST: /ManageGear/CreateTent
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -146,7 +178,7 @@ public class GearManagementController : Controller
     #region Create Bike
 
     /// <summary>
-    /// GET: /ManagementGear/CreateTent
+    /// GET: /ManageGear/CreateBike
     /// </summary>
     [HttpGet]
     public IActionResult CreateBike()
@@ -155,7 +187,7 @@ public class GearManagementController : Controller
     }
     
     /// <summary>
-    /// POST: /ManagementGear/CreateTent
+    /// POST: /ManageGear/CreateBike
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -200,7 +232,7 @@ public class GearManagementController : Controller
     #region Edit Gear
     
     /// <summary>
-    /// GET: /ManagementGear/Edit/[id]
+    /// GET: /ManageGear/Edit/[id]
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Edit(
@@ -226,7 +258,7 @@ public class GearManagementController : Controller
     }
 
     /// <summary>
-    /// POST: /ManagementGear/Edit/[id]
+    /// POST: /ManageGear/Edit/[id]
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -268,7 +300,7 @@ public class GearManagementController : Controller
     #region Delete Gear
     
     /// <summary>
-    /// GET: /ManagementGear/Delete/[id]
+    /// GET: /ManageGear/Delete/[id]
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Delete(
@@ -286,7 +318,7 @@ public class GearManagementController : Controller
     }
     
     /// <summary>
-    /// POST: /ManagementGear/Delete/[id]
+    /// POST: /ManageGear/Delete/[id]
     /// </summary>
     [HttpPost]
     [ActionName("Delete")]

@@ -1,0 +1,78 @@
+@model TrailKit.Web.Models.GearViewModels.CreateKayakViewModel
+
+@{
+    ViewData["Title"] = "Add New Kayak";
+}
+
+<h1>Add New Kayak</h1>
+
+<form asp-action="CreateKayak" method="post">
+    
+    <div asp-validation-summary="ModelOnly"></div>
+    
+    <div>
+        <label asp-for="SerialNumber"></label>
+        <input asp-for="SerialNumber" />
+        <span asp-validation-for="SerialNumber"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Name"></label>
+        <input asp-for="Name" />
+        <span asp-validation-for="Name"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description"></textarea>
+    </div>
+    
+    <div>
+        <label asp-for="PurchasePrice"></label>
+        <input asp-for="PurchasePrice" />
+        <span asp-validation-for="PurchasePrice"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Lifespan"></label>
+        <input asp-for="Lifespan" />
+        <span asp-validation-for="Lifespan"></span>
+    </div>
+    
+    <div>
+        <label asp-for="KayakType"></label>
+        <input asp-for="KayakType" />
+        <span asp-validation-for="KayakType"></span>
+    </div>
+    
+    <div>
+        <label asp-for="SeatingStyle"></label>
+        <input asp-for="SeatingStyle" />
+        <span asp-validation-for="SeatingStyle"></span>
+    </div>
+    
+    <div>
+        <label asp-for="NumSeats"></label>
+        <input asp-for="NumSeats" />
+        <span asp-validation-for="NumSeats"></span>
+    </div>
+    
+    <div>
+        <label asp-for="WeightCapacity"></label>
+        <input asp-for="WeightCapacity" />
+        <span asp-validation-for="WeightCapacity"></span>
+    </div>
+    
+    <div>
+        <label asp-for="Length"></label>
+        <input asp-for="Length" />
+        <span asp-validation-for="Length"></span>
+    </div>
+    
+    <button type="submit">Add Kayak</button>
+    
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
