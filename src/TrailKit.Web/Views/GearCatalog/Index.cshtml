@@ -68,10 +68,20 @@ else
                     <p>Daily Rate: @gear.DailyRate.ToString("C")</p>
                     <p>Status: @gear.Status</p>
 
+                    <div class="btn-group">
                     <a asp-controller="GearCatalog"
                        asp-action="Details"
                        asp-route-id="@gear.Id"
                        class="btn btn-primary">Details</a>
+                    
+                    @if (gear.Status != TrailKit.Domain.Enums.GearStatus.Retired)
+                    {
+                        <a asp-controller="Reservation"
+                           asp-action="Reserve"
+                           asp-route-gearId="@gear.Id"
+                           class="btn btn-success">Reserve</a>
+                    }
+                    </div>
                 </div>
 
             </div>
