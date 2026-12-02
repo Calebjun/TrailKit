@@ -172,6 +172,10 @@ namespace TrailKit.Infrastructure.Migrations
                         .HasMaxLength(5)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Lifespan")
                         .HasColumnType("INTEGER");
 

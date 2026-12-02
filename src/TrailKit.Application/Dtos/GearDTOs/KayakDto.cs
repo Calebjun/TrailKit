@@ -10,6 +10,7 @@ public record KayakDto(
     string SerialNumber,
     string Name,
     string? Description,
+    string? ImagePath,
     decimal DailyRate,
     GearStatus Status,
     string GearType,
@@ -23,6 +24,7 @@ public record KayakDto(
     SerialNumber,
     Name,
     Description,
+    ImagePath,
     DailyRate,
     Status,
     GearType

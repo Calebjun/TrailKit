@@ -16,6 +16,8 @@ public class CreateKayakViewModel
     
     [StringLength(500)]
     public string? Description { get; set; }
+    
+    public IFormFile? Image { get; set; }
 
     [Required]
     [Range(0, double.MaxValue)]

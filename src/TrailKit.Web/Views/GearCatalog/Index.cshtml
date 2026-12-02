@@ -5,8 +5,8 @@
 }
 
 @* Layan: catalog layout. The search filters sit in one row inside a card,
-   and every gear item is shown as a card in a grid. The fields and the
-   search logic are still Alison's. *@
+   and every gear item is shown as a card in a grid. The fields, the gear
+   image and the Reserve button are Alison's. *@
 
 <div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
     <div>
@@ -70,6 +70,15 @@ else
 
             <div class="col-sm-6 col-lg-4">
                 <div class="card tk-gear-card h-100">
+                    @* Alison: gear image, or a placeholder when there is none *@
+                    @if (!string.IsNullOrWhiteSpace(gear.ImagePath))
+                    {
+                        <img src="@gear.ImagePath" alt="@gear.Name" class="tk-gear-photo" />
+                    }
+                    else
+                    {
+                        <img src="/images/gear/no-image.png" alt="No image available" class="tk-gear-photo" />
+                    }
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <span class="tk-gear-type">@icon @gear.GearType</span>
@@ -79,8 +88,16 @@ else
                         <p class="text-muted small flex-grow-1">@gear.Description</p>
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <span class="tk-price">@gear.DailyRate.ToString("C") <small>/ day</small></span>
-                            <a asp-controller="GearCatalog" asp-action="Details" asp-route-id="@gear.Id"
-                               class="btn btn-outline-primary btn-sm">Details</a>
+                            <div class="d-flex gap-2">
+                                <a asp-controller="GearCatalog" asp-action="Details" asp-route-id="@gear.Id"
+                                   class="btn btn-outline-primary btn-sm">Details</a>
+                                @* Alison: Reserve goes straight to Layan's Reserve page with this gear picked *@
+                                @if (gear.Status == TrailKit.Domain.Enums.GearStatus.Available)
+                                {
+                                    <a asp-controller="Reservation" asp-action="Reserve" asp-route-gearId="@gear.Id"
+                                       class="btn btn-primary btn-sm">Reserve</a>
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>

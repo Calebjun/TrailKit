@@ -7,12 +7,14 @@
 
 <h1>@Model.Name</h1>
 
+<hr />
+
 <div>
     <p><strong>Gear Type:</strong> @Model.GearType</p>
     <p><strong>Description:</strong> @Model.Description</p>
     <p><strong>Daily Rental Rate:</strong> @Model.DailyRate.ToString("C")</p>
     <p><strong>Status:</strong> @Model.Status</p>
-    
+    <hr />
     @if (Model is KayakDto kayak)
     {
         <h3>Kayak Specifications</h3>
