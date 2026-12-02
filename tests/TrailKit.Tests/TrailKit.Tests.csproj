@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\TrailKit.Application\TrailKit.Application.csproj" />
     <ProjectReference Include="..\..\src\TrailKit.Domain\TrailKit.Domain.csproj" />
+    <ProjectReference Include="..\..\src\TrailKit.Infrastructure\TrailKit.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
