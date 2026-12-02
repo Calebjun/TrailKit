@@ -25,6 +25,9 @@ public abstract class Gear
     /// <summary>Optional description of the gear item.</summary>
     private string? _description;
     
+    /// <summary>Optional relative path to the image of the gear item.</summary>
+    private string? _imagePath;
+    
     /// <summary>The initial cost to purchase the gear item (for internal use) in Canadian dollars.</summary>
     private decimal _purchasePrice;
 
@@ -47,6 +50,9 @@ public abstract class Gear
     
     /// <summary>Gets/sets the internal serial number.</summary>
     public string SerialNumber { get => _serialNumber; private set => _serialNumber = value; }
+
+    /// <summary>Gets/sets the optional relative path to the image of the gear item.</summary>
+    public string? ImagePath { get => _imagePath; private set => _imagePath = value; }
     
     /// <summary>Gets/sets the name of the gear item in the catalog.</summary>
     public string Name { get => _name; private set => _name = value; }
@@ -174,6 +180,14 @@ public abstract class Gear
     public void ResetUseCount()
     {
         UseCount = 0;
+    }
+    
+    /// <summary>
+    /// Updates the relative path to the image of the gear item.
+    /// </summary>
+    public void UpdateImagePath(string? imagePath)
+    {
+        ImagePath = imagePath;
     }
 
     #endregion

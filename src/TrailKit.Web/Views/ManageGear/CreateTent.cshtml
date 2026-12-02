@@ -6,7 +6,7 @@
 
 <h1>Add New Tent</h1>
 
-<form asp-action="CreateTent" method="post">
+<form asp-action="CreateTent" method="post" enctype="multipart/form-data">
     
     <div asp-validation-summary="ModelOnly"></div>
     
@@ -65,6 +65,18 @@
         <label asp-for="Weight">Weight (lbs)</label>
         <input asp-for="Weight" placeholder="e.g. 5.5" />
         <span asp-validation-for="Weight"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">Upload Image</label>
+        
+        <input type="file"
+               asp-for="Image"
+               class="form-control"
+               accept=".jpg,.jpeg,.png,.webp" />
+        
+        <span asp-validation-for="Image"
+              class="text-danger"></span>
     </div>
     
     <button type="submit">Add Tent</button>

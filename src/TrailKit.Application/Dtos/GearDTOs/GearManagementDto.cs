@@ -11,6 +11,7 @@ public record GearManagementDto
     string SerialNumber,
     string Name,
     string? Description,
+    string? ImagePath,
     decimal PurchasePrice,
     int Lifespan,
     int UseCount,

@@ -16,6 +16,8 @@ public class UpdateGearViewModel
     [StringLength(500)]
     public string? Description { get; set; }
     
+    public IFormFile? Image { get; set; }
+    
     public decimal PurchasePrice { get; set; }
     
     public int Lifespan { get; set; }

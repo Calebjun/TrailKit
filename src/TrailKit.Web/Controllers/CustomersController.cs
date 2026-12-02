@@ -64,7 +64,7 @@ public class CustomersController : Controller
         }
 
         await SignInAsync(result.Value!);
-        return RedirectToAction("Index", "GearCatalog"); // Alison's controller
+        return RedirectToAction("Index", "Home"); // Layan: welcome page
     }
 
     /// <summary>Shows the login form.</summary>
@@ -96,9 +96,7 @@ public class CustomersController : Controller
         {
             return Redirect(model.ReturnUrl);
         }
-        return customer.Role == UserRole.Customer
-            ? RedirectToAction("Index", "GearCatalog")
-            : RedirectToAction("Index", "Home");
+        return RedirectToAction("Index", "Home"); // Layan: everyone lands on the welcome page
     }
 
     /// <summary>Signs the user out.</summary>

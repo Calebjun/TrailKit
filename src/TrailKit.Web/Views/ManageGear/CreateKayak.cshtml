@@ -6,7 +6,7 @@
 
 <h1>Add New Kayak</h1>
 
-<form asp-action="CreateKayak" method="post">
+<form asp-action="CreateKayak" method="post" enctype="multipart/form-data">
     
     <div asp-validation-summary="ModelOnly"></div>
     
@@ -89,6 +89,18 @@
         <label asp-for="Length">Length (inches)</label>
         <input asp-for="Length" placeholder="e.g. 120" />
         <span asp-validation-for="Length"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">Upload Image</label>
+        
+        <input type="file"
+               asp-for="Image"
+               class="form-control"
+               accept=".jpg,.jpeg,.png,.webp" />
+        
+        <span asp-validation-for="Image"
+              class="text-danger"></span>
     </div>
     
     <button type="submit">Add Kayak</button>

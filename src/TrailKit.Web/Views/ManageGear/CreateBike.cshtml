@@ -6,7 +6,7 @@
 
 <h1>Add New Bike</h1>
 
-<form asp-action="CreateBike" method="post">
+<form asp-action="CreateBike" method="post" enctype="multipart/form-data">
     
     <div asp-validation-summary="ModelOnly"></div>
     
@@ -81,6 +81,18 @@
         </select>
         
         <span asp-validation-for="Size"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">Upload Image</label>
+        
+        <input type="file"
+               asp-for="Image"
+               class="form-control"
+               accept=".jpg,.jpeg,.png,.webp" />
+        
+        <span asp-validation-for="Image"
+              class="text-danger"></span>
     </div>
     
     <button type="submit">Add Bike</button>

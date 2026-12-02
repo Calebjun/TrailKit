@@ -1,5 +1,41 @@
+/* ==========================================================================
+   TrailKit theme (Layan)
+   One stylesheet for the whole site. It sits on top of Bootstrap and
+   changes the colors, fonts, buttons, forms, cards and tables, so every
+   page looks the same without changing each view.
+   ========================================================================== */
+
+/* ---- Colors and fonts used everywhere ---- */
+:root {
+  --tk-forest: #1e5631;        /* main green (navbar, headings) */
+  --tk-forest-dark: #153f24;
+  --tk-moss: #4caf50;          /* buttons and links */
+  --tk-moss-dark: #3d8b40;
+  --tk-sand: #ffffff;          /* page background (white) */
+  --tk-clay: #2e7d32;          /* warm accent */
+  --tk-ink: #1f2a22;           /* text */
+  --tk-muted: #6b7770;
+  --tk-border: #e2ece4;
+  --tk-radius: 14px;
+  --tk-shadow: 0 6px 20px rgba(36, 48, 42, 0.08);
+
+  /* Bootstrap reads these, so links, focus rings and primary match the theme */
+  --bs-primary: #4caf50;
+  --bs-primary-rgb: 76, 175, 80;
+  --bs-link-color: #2e7d32;
+  --bs-link-color-rgb: 46, 125, 50;
+  --bs-link-hover-color: #1e5631;
+  --bs-link-hover-color-rgb: 30, 86, 49;
+  --bs-body-font-family: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bs-body-color: #1f2a22;
+  --bs-body-bg: #ffffff;
+  --bs-border-radius: 10px;
+}
+
 html {
-  font-size: 14px;
+  font-size: 15px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,17 +44,168 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  background: var(--tk-sand);
+  color: var(--tk-ink);
+  margin-bottom: 70px;
+}
+
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
+  color: var(--tk-forest);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+main > h1:first-child, main > .h3:first-child {
+  margin-bottom: 1rem;
+}
+
+/* ---- Navbar ---- */
+.tk-navbar {
+  background: var(--tk-forest);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.tk-navbar .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tk-navbar .navbar-brand .tk-logo {
+  display: inline-block;
+  margin-right: 0.35rem;
+}
+
+.tk-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem !important;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tk-navbar .nav-link:hover,
+.tk-navbar .nav-link.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tk-navbar .navbar-text {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- Buttons: green instead of Bootstrap blue ---- */
+.btn {
+  border-radius: 10px;
+  font-weight: 500;
+  padding: 0.5rem 1.1rem;
+}
+
+.btn-sm {
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+}
+
+.btn-lg {
+  padding: 0.7rem 1.5rem;
+}
+
+.btn-primary,
+.btn-success {
+  --bs-btn-bg: var(--tk-moss);
+  --bs-btn-border-color: var(--tk-moss);
+  --bs-btn-hover-bg: var(--tk-moss-dark);
+  --bs-btn-hover-border-color: var(--tk-moss-dark);
+  --bs-btn-active-bg: var(--tk-forest-dark);
+  --bs-btn-active-border-color: var(--tk-forest-dark);
+  --bs-btn-disabled-bg: var(--tk-moss);
+  --bs-btn-disabled-border-color: var(--tk-moss);
+  color: #fff;
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+  --bs-btn-color: var(--tk-moss-dark);
+  --bs-btn-border-color: var(--tk-moss);
+  --bs-btn-hover-bg: var(--tk-moss);
+  --bs-btn-hover-border-color: var(--tk-moss);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--tk-moss-dark);
+  --bs-btn-active-border-color: var(--tk-moss-dark);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--tk-ink);
+  --bs-btn-border-color: var(--tk-border);
+  --bs-btn-hover-bg: #e3f1e5;
+  --bs-btn-hover-border-color: #c9e2cd;
+  --bs-btn-hover-color: var(--tk-ink);
+}
+
+.btn-warning {
+  --bs-btn-bg: var(--tk-clay);
+  --bs-btn-border-color: var(--tk-clay);
+  --bs-btn-hover-bg: #1e5631;
+  --bs-btn-hover-border-color: #1e5631;
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+}
+
+/* Plain buttons with no class (some forms use them) */
+main button:not([class]),
+main input[type="submit"]:not([class]) {
+  background: var(--tk-moss);
+  color: #fff;
+  border: 1px solid var(--tk-moss);
+  border-radius: 10px;
+  padding: 0.5rem 1.1rem;
+  font-weight: 500;
+}
+
+main button:not([class]):hover,
+main input[type="submit"]:not([class]):hover {
+  background: var(--tk-moss-dark);
+}
+
+/* ---- Forms ---- */
+.form-control,
+.form-select {
+  border-color: var(--tk-border);
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+}
+
+.form-label,
+main label {
+  font-weight: 500;
+  color: var(--tk-forest);
+  margin-bottom: 0.3rem;
+}
+
+/* Inputs with no Bootstrap class still look like Bootstrap inputs */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([class]),
+main select:not([class]),
+main textarea:not([class]) {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--tk-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tk-ink);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus,
+.form-control:focus, .form-select:focus, .form-check-input:focus,
+main input:focus, main select:focus, main textarea:focus {
+  outline: none;
+  border-color: var(--tk-moss);
+  box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25);
+}
+
+.form-check-input:checked {
+  background-color: var(--tk-moss);
+  border-color: var(--tk-moss);
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -28,4 +215,305 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+.text-danger, .field-validation-error {
+  font-size: 0.9rem;
+}
+
+/* ---- Cards ---- */
+.card {
+  border: 1px solid var(--tk-border);
+  border-radius: var(--tk-radius);
+  box-shadow: var(--tk-shadow);
+  overflow: hidden;
+}
+
+.card-header {
+  background: #f1f8f2;
+  border-bottom: 1px solid var(--tk-border);
+  color: var(--tk-forest);
+  font-weight: 600;
+}
+
+/* ---- Tables ---- */
+.table {
+  --bs-table-bg: #fff;
+  --bs-table-striped-bg: #f7fbf8;
+  --bs-table-hover-bg: #eaf5ec;
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.table thead th {
+  background: #f1f8f2;
+  color: var(--tk-forest);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--tk-border);
+}
+
+main > .table,
+main > table {
+  background: #fff;
+  border-radius: var(--tk-radius);
+  box-shadow: var(--tk-shadow);
+  overflow: hidden;
+}
+
+/* ---- Alerts and badges ---- */
+.alert {
+  border-radius: 12px;
+  border: none;
+  box-shadow: var(--tk-shadow);
+}
+
+.alert-success {
+  background: #e8f5e9;
+  color: var(--tk-forest-dark);
+}
+
+.badge {
+  font-weight: 500;
+  padding: 0.4em 0.7em;
+  border-radius: 999px;
+}
+
+.bg-primary {
+  background-color: var(--tk-moss) !important;
+}
+
+.text-primary {
+  color: var(--tk-moss) !important;
+}
+
+.progress {
+  border-radius: 999px;
+  background: #e3f1e5;
+}
+
+.progress-bar {
+  background-color: var(--tk-moss);
+}
+
+/* ---- Home page: hero and feature cards ---- */
+.tk-hero {
+  background: #2e7d32;   /* one solid medium green */
+  color: #fff;
+  border-radius: 20px;
+  padding: 3rem 2.5rem;
+  box-shadow: var(--tk-shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+
+.tk-hero h1 {
+  color: #fff;
+  font-weight: 700;
+}
+
+.tk-hero .lead {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.tk-hero .btn-light {
+  color: var(--tk-forest);
+  font-weight: 600;
+}
+
+.tk-feature {
+  display: block;
+  height: 100%;
+  background: #fff;
+  border: 1px solid var(--tk-border);
+  border-radius: var(--tk-radius);
+  padding: 1.5rem;
+  color: var(--tk-ink);
+  text-decoration: none;
+  box-shadow: var(--tk-shadow);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.tk-feature:hover {
+  transform: translateY(-3px);
+  border-color: var(--tk-moss);
+  box-shadow: 0 10px 26px rgba(36, 48, 42, 0.12);
+  color: var(--tk-ink);
+}
+
+.tk-feature .tk-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: #e8f5e9;
+  margin-bottom: 0.9rem;
+}
+
+.tk-feature h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+.tk-feature p {
+  color: var(--tk-muted);
+  margin-bottom: 0;
+  font-size: 0.93rem;
+}
+
+.tk-section-title {
+  font-size: 1.25rem;
+  margin: 2rem 0 1rem;
+}
+
+/* ---- Gear catalog cards ---- */
+.tk-gear-card .card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.tk-gear-card .tk-gear-type {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tk-clay);
+  font-weight: 600;
+}
+
+.tk-gear-card .tk-price {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--tk-forest);
+}
+
+.tk-gear-card .tk-price small {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--tk-muted);
+}
+
+/* ---- Footer ---- */
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+  background: #fff;
+  border-top: 1px solid var(--tk-border) !important;
+}
+
+/* ---- Home page picture ---- */
+.tk-hero-img {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  position: relative;
+  z-index: 1;
+}
+
+.tk-hero > .row {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Page width: use the window up to 1320px, so wide tables fit ---- */
+.tk-container {
+  max-width: 1320px;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+/* ---- My Reservations table: compact so every column fits ---- */
+.tk-res-table td,
+.tk-res-table th {
+  padding: 0.7rem 0.6rem;
+}
+
+/* Status badge and Cancel button: same size and shape */
+.tk-res-table .badge,
+.tk-res-table .btn-sm {
+  display: inline-block;
+  min-width: 78px;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  border-radius: 999px;
+}
+
+.tk-res-table td {
+  font-size: 0.95rem;
+}
+
+/* ---- Customers page (manager): Good and Suspended badges the same size ---- */
+#customerTable .badge {
+  display: inline-block;
+  min-width: 96px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  border-radius: 999px;
+}
+
+/* ---- Alison: gear list with an image on the left (kept from main) ---- */
+.gear-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.gear-item {
+  display: flex;
+  flex-direction: row; /* Image left, details right */
+  align-items: center;
+  gap: 25px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.gear-image {
+  width: 200px;
+  height: 160px;
+  flex-shrink: 0;
+}
+
+.gear-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.gear-details {
+  display: flex;
+  flex-direction: column; /* Stack details vertically */
+  align-items: flex-start;
+  flex: 1;
+  gap: 5px;
+}
+
+.gear-details h3,
+.gear-details p {
+  margin: 0;
+}
+
+/* ---- Gear photo on top of each catalog card (Layan) ---- */
+.tk-gear-photo {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  background: #e8f5e9;
 }
