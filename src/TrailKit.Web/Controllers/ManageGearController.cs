@@ -16,6 +16,7 @@ namespace TrailKit.Web.Controllers;
 public class ManageGearController : Controller
 {
     private readonly GearCatalogService _gearCatalogService;
+    private const long MaxImageSize = 5 * 1024 * 1024; // 5 MB
     
     public ManageGearController(GearCatalogService gearCatalogService)
     {
@@ -106,6 +107,21 @@ public class ManageGearController : Controller
             return View(model);
         }
 
+        GearImageUploadDto? image = null;
+        
+        if (model.Image != null && model.Image.Length > 0)
+        {
+            if (model.Image.Length > MaxImageSize)
+            {
+                ModelState.AddModelError(string.Empty, "The image size exceeds the maximum allowed size of 5 MB.");
+                return View(model);
+            }
+
+            image = new GearImageUploadDto(
+                model.Image.OpenReadStream(),
+                Path.GetExtension(model.Image.FileName));
+        }
+
         var dto = new CreateKayakDto
         {
             SerialNumber = model.SerialNumber,
@@ -123,7 +139,7 @@ public class ManageGearController : Controller
         try
         {
             await _gearCatalogService.AddKayakAsync(
-                dto, cancellationToken);
+                dto, image, cancellationToken);
             
             TempData["SuccessMessage"] = "Kayak added successfully!";
             
@@ -132,6 +148,7 @@ public class ManageGearController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
+            image?.Content.Dispose();
             return View(model);
         }
     }
@@ -162,6 +179,21 @@ public class ManageGearController : Controller
             return View(model);
         }
         
+        GearImageUploadDto? image = null;
+        
+        if (model.Image != null && model.Image.Length > 0)
+        {
+            if (model.Image.Length > MaxImageSize)
+            {
+                ModelState.AddModelError(string.Empty, "The image size exceeds the maximum allowed size of 5 MB.");
+                return View(model);
+            }
+
+            image = new GearImageUploadDto(
+                model.Image.OpenReadStream(),
+                Path.GetExtension(model.Image.FileName));
+        }
+        
         var dto = new CreateTentDto
         {
             SerialNumber = model.SerialNumber,
@@ -177,7 +209,7 @@ public class ManageGearController : Controller
         try
         {
             await _gearCatalogService.AddTentAsync(
-                dto, cancellationToken);
+                dto, image, cancellationToken);
             
             TempData["SuccessMessage"] = "Tent added successfully!";
             
@@ -186,6 +218,7 @@ public class ManageGearController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
+            image?.Content.Dispose();
             return View(model);
         }
     }
@@ -215,6 +248,21 @@ public class ManageGearController : Controller
         {
             return View(model);
         }
+        
+        GearImageUploadDto? image = null;
+        
+        if (model.Image != null && model.Image.Length > 0)
+        {
+            if (model.Image.Length > MaxImageSize)
+            {
+                ModelState.AddModelError(string.Empty, "The image size exceeds the maximum allowed size of 5 MB.");
+                return View(model);
+            }
+
+            image = new GearImageUploadDto(
+                model.Image.OpenReadStream(),
+                Path.GetExtension(model.Image.FileName));
+        }
 
         var dto = new CreateBikeDto
         {
@@ -231,7 +279,7 @@ public class ManageGearController : Controller
         try
         {
             await _gearCatalogService.AddBikeAsync(
-                dto, cancellationToken);
+                dto, image, cancellationToken);
             
             TempData["SuccessMessage"] = "Bike added successfully!";
             
@@ -240,6 +288,7 @@ public class ManageGearController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
+            image?.Content.Dispose();
             return View(model);
         }
     }
@@ -315,6 +364,20 @@ public class ManageGearController : Controller
         {
             return View(model);
         }
+        
+        GearImageUploadDto? image = null;
+        
+        if (model.Image != null && model.Image.Length > 0)
+        {
+            if (model.Image.Length > MaxImageSize)
+            {
+                ModelState.AddModelError(string.Empty, "The image size exceeds the maximum allowed size of 5 MB.");
+                return View(model);
+            }
+            image = new GearImageUploadDto(
+                model.Image.OpenReadStream(),
+                Path.GetExtension(model.Image.FileName));
+        }
 
         var dto = new UpdateGearDto
         {
@@ -324,17 +387,24 @@ public class ManageGearController : Controller
             Lifespan = model.Lifespan
         };
 
-        bool updated = await _gearCatalogService.UpdateGearAsync(
-                id, dto, cancellationToken);
-
-        if (!updated)
+        try
         {
-            return NotFound();
+            bool updated = await _gearCatalogService.UpdateGearAsync(
+                id, dto, image, cancellationToken);
+
+            if (!updated)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] = "Gear updated successfully!";
+
+            return RedirectToAction(nameof(Index));
         }
-        
-        TempData["SuccessMessage"] = "Gear updated successfully!";
-            
-        return RedirectToAction(nameof(Index));
+        finally
+        {
+            image?.Content.Dispose();
+        }
     }
     #endregion
     

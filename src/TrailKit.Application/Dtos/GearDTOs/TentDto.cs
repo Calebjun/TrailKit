@@ -11,6 +11,7 @@ public record TentDto
     string SerialNumber,
     string Name,
     string? Description,
+    string? ImagePath,
     decimal DailyRate,
     GearStatus Status,
     string GearType,
@@ -22,6 +23,7 @@ public record TentDto
     SerialNumber,
     Name,
     Description,
+    ImagePath,
     DailyRate,
     Status,
     GearType

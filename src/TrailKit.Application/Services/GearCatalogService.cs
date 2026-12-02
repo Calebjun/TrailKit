@@ -16,14 +16,16 @@ public class GearCatalogService
 {
     private readonly IGearRepository _gearRepository;
     private readonly GearRateCalculator _gearRateCalculator;
+    private readonly IGearImageStorage _gearImageStorage;
     
     /// <summary>
     /// Dependency injection constructor for the GearCatalogService.
     /// </summary>
-    public GearCatalogService(IGearRepository gearRepository, GearRateCalculator gearRateCalculator)
+    public GearCatalogService(IGearRepository gearRepository, GearRateCalculator gearRateCalculator, IGearImageStorage gearImageStorage)
     {
         _gearRepository = gearRepository;
         _gearRateCalculator = gearRateCalculator;
+        _gearImageStorage = gearImageStorage;
     }
 
     #region Customer Operations
@@ -120,6 +122,7 @@ public class GearCatalogService
     /// </summary>
     public async Task<int> AddKayakAsync(
         CreateKayakDto dto,
+        GearImageUploadDto? image = null,
         CancellationToken cancellationToken = default)
     {
         var kayak = new Kayak(
@@ -136,7 +139,7 @@ public class GearCatalogService
         
         kayak.RecalculateDailyRate(_gearRateCalculator);
         
-        return await SaveNewGearAsync(kayak, cancellationToken);
+        return await SaveNewGearAsync(kayak, image, cancellationToken);
     }
     
     /// <summary>
@@ -144,6 +147,7 @@ public class GearCatalogService
     /// </summary>
     public async Task<int> AddTentAsync(
         CreateTentDto dto,
+        GearImageUploadDto? image = null,
         CancellationToken cancellationToken = default)
     {
         var tent = new Tent(
@@ -158,7 +162,7 @@ public class GearCatalogService
         
         tent.RecalculateDailyRate(_gearRateCalculator);
         
-        return await SaveNewGearAsync(tent, cancellationToken);
+        return await SaveNewGearAsync(tent, image, cancellationToken);
     }
     
     /// <summary>
@@ -166,6 +170,7 @@ public class GearCatalogService
     /// </summary>
     public async Task<int> AddBikeAsync(
         CreateBikeDto dto,
+        GearImageUploadDto? image = null,
         CancellationToken cancellationToken = default)
     {
         var bike = new Bike(
@@ -180,7 +185,7 @@ public class GearCatalogService
         
         bike.RecalculateDailyRate(_gearRateCalculator);
         
-        return await SaveNewGearAsync(bike, cancellationToken);
+        return await SaveNewGearAsync(bike, image, cancellationToken);
     }
     
     /// <summary>
@@ -188,8 +193,11 @@ public class GearCatalogService
     /// </summary>
     private async Task<int> SaveNewGearAsync(
         Gear gear,
+        GearImageUploadDto? image,
         CancellationToken cancellationToken = default)
     {
+        string? imagePath = null;
+        
         bool exists = await _gearRepository.GearSerialNumberExistsAsync(
             gear.SerialNumber, cancellationToken);
 
@@ -198,9 +206,31 @@ public class GearCatalogService
             throw new InvalidOperationException(
                 $"A gear item with serial number '{gear.SerialNumber}' already exists.");
         }
+
+        if (image != null)
+        {
+            imagePath = await _gearImageStorage.SaveAsync(
+                image.Content,
+                image.Extension,
+                cancellationToken);
+            
+            gear.UpdateImagePath(imagePath);
+        }
+
+        try
+        {
+            await _gearRepository.AddGearAsync(gear, cancellationToken);
+            await _gearRepository.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            if (imagePath != null)
+            {
+                await _gearImageStorage.DeleteAsync(imagePath, CancellationToken.None);
+            }
+            throw;
+        }
         
-        await _gearRepository.AddGearAsync(gear, cancellationToken);
-        await _gearRepository.SaveChangesAsync(cancellationToken);
         
         return gear.Id;
     }
@@ -211,6 +241,7 @@ public class GearCatalogService
     public async Task<bool> UpdateGearAsync(
         int id,
         UpdateGearDto dto,
+        GearImageUploadDto? image = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(dto);
@@ -222,16 +253,48 @@ public class GearCatalogService
            return false;
         }
         
-        gear.UpdateDetails(
-            dto.Name,
-            dto.Description,
-            dto.PurchasePrice,
-            dto.Lifespan);
+        string? oldImagePath = gear.ImagePath;
+        string? newImagePath = null;
         
-        gear.RecalculateDailyRate(_gearRateCalculator);
-        
-        await _gearRepository.SaveChangesAsync(cancellationToken);
+        if (image != null)
+        {
+            newImagePath = await _gearImageStorage.SaveAsync(
+                image.Content,
+                image.Extension,
+                cancellationToken);
+        }
 
+        try
+        {
+            gear.UpdateDetails(
+                dto.Name,
+                dto.Description,
+                dto.PurchasePrice,
+                dto.Lifespan);
+
+            gear.RecalculateDailyRate(_gearRateCalculator);
+
+            if (newImagePath != null)
+            {
+                gear.UpdateImagePath(newImagePath);
+            }
+
+            await _gearRepository.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            if (newImagePath != null)
+            {
+                await _gearImageStorage.DeleteAsync(newImagePath, CancellationToken.None);
+            }
+            throw;
+        }
+        
+        if (newImagePath != null && oldImagePath != null)
+        {
+            await _gearImageStorage.DeleteAsync(oldImagePath, CancellationToken.None);
+        }
+        
         return true;
     }
     
@@ -249,8 +312,15 @@ public class GearCatalogService
             return false;
         }
         
+        string? imagePath = gear.ImagePath;
+        
         await _gearRepository.DeleteGearAsync(gear, cancellationToken);
         await _gearRepository.SaveChangesAsync(cancellationToken);
+
+        if (imagePath != null)
+        {
+            await _gearImageStorage.DeleteAsync(imagePath, cancellationToken);
+        }
         
         return true;
     }
@@ -270,6 +340,7 @@ public class GearCatalogService
                 kayak.SerialNumber,
                 kayak.Name,
                 kayak.Description,
+                kayak.ImagePath,
                 kayak.DailyRate,
                 kayak.Status,
                 "Kayak",
@@ -284,6 +355,7 @@ public class GearCatalogService
                 tent.SerialNumber,
                 tent.Name,
                 tent.Description,
+                tent.ImagePath,
                 tent.DailyRate,
                 tent.Status,
                 "Tent",
@@ -296,6 +368,7 @@ public class GearCatalogService
                 bike.SerialNumber,
                 bike.Name,
                 bike.Description,
+                bike.ImagePath,
                 bike.DailyRate,
                 bike.Status,
                 "Bike",
@@ -322,6 +395,7 @@ public class GearCatalogService
                 kayak.SerialNumber,
                 kayak.Name,
                 kayak.Description,
+                kayak.ImagePath,
                 kayak.PurchasePrice,
                 kayak.Lifespan,
                 kayak.UseCount,
@@ -343,6 +417,7 @@ public class GearCatalogService
                 tent.SerialNumber,
                 tent.Name,
                 tent.Description,
+                tent.ImagePath,
                 tent.PurchasePrice,
                 tent.Lifespan,
                 tent.UseCount,
@@ -362,6 +437,7 @@ public class GearCatalogService
                 bike.SerialNumber,
                 bike.Name,
                 bike.Description,
+                bike.ImagePath,
                 bike.PurchasePrice,
                 bike.Lifespan,
                 bike.UseCount,

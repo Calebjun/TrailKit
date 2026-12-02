@@ -20,6 +20,7 @@ public record GearDto(
     string SerialNumber,
     string Name,
     string? Description,
+    string? ImagePath,
     decimal DailyRate,
     GearStatus Status,
     string GearType

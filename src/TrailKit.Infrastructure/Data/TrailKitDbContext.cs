@@ -213,6 +213,7 @@ public class TrailKitDbContext : DbContext
             entity.Property(g=> g.SerialNumber).IsRequired().HasMaxLength(50);
             entity.Property(g => g.Name).IsRequired().HasMaxLength(100);
             entity.Property(g => g.Description).HasMaxLength(500);
+            entity.Property(g => g.ImagePath).HasMaxLength(200);
             entity.Property(g => g.PurchasePrice).IsRequired().HasPrecision(18, 2);
             entity.Property(g=> g.Lifespan).IsRequired();
             entity.Property(g => g.DailyRate).IsRequired().HasPrecision(18, 2);
