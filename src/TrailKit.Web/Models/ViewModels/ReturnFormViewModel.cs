@@ -91,12 +91,5 @@ public class ReturnFormViewModel : IValidatableObject
                 "The return date cannot be before the pickup date.",
                 new[] { nameof(ReturnedOn) });
         }
-
-        if (ReturnedOn > DateTime.Now.AddMinutes(5))
-        {
-            yield return new ValidationResult(
-                "The return date cannot be in the future.",
-                new[] { nameof(ReturnedOn) });
-        }
     }
 }
