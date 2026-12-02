@@ -4,13 +4,14 @@
     ViewData["Title"] = "Reserve Gear";
 }
 
-<h1 class="h3 mb-3">Reserve Gear</h1>
+<h1 class="h3 mb-1">Reserve Gear</h1>
+<p class="text-muted mb-4">Choose an item and your dates, check the price, then confirm. You can use loyalty points for a discount.</p>
 
 <div class="row g-4">
     @* ---- Left: the form ---- *@
     <div class="col-md-5">
-        <div class="card">
-            <div class="card-header">Choose gear and dates</div>
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Choose gear and dates</div>
             <div class="card-body">
                 <form asp-action="Check" method="post">
                     <div class="mb-3">
@@ -41,7 +42,7 @@
                         <span asp-validation-for="Input.PointsToUse" class="text-danger"></span>
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Check price</button>
+                    <button type="submit" class="btn btn-primary w-100">Check price</button>
                 </form>
             </div>
         </div>
@@ -53,7 +54,7 @@
         {
             @* Allowed: show the price and deposit *@
             <div class="card border-success">
-                <div class="card-header bg-success text-white">Review and confirm</div>
+                <div class="card-header bg-success text-white fw-semibold">Review and confirm</div>
                 <div class="card-body">
                     <table class="table mb-3">
                         <tr><th>Gear</th><td>@Model.Check.GearName</td></tr>
@@ -80,7 +81,7 @@
                         <input type="hidden" name="Input.PickupDate" value="@Model.Input.PickupDate.ToString("yyyy-MM-dd")" />
                         <input type="hidden" name="Input.ReturnDate" value="@Model.Input.ReturnDate.ToString("yyyy-MM-dd")" />
                         <input type="hidden" name="Input.PointsToUse" value="@Model.Input.PointsToUse" />
-                        <button type="submit" class="btn btn-success">Confirm reservation</button>
+                        <button type="submit" class="btn btn-success w-100">Confirm reservation</button>
                     </form>
                 </div>
             </div>
@@ -116,7 +117,11 @@
         }
         else
         {
-            <p class="text-muted">Choose gear and dates, then click <strong>Check price</strong>.</p>
+            <div class="card h-100">
+                <div class="card-body text-muted d-flex align-items-center justify-content-center text-center">
+                    Choose gear and dates, then click <strong class="mx-1">Check price</strong> to see the price and deposit.
+                </div>
+            </div>
         }
     </div>
 </div>

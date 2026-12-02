@@ -4,86 +4,103 @@
     ViewData["Title"] = "Gear Catalog";
 }
 
-<h1>Gear Catalog</h1>
+@* Layan: catalog layout. The search filters sit in one row inside a card,
+   and every gear item is shown as a card in a grid. The fields, the gear
+   image and the Reserve button are Alison's. *@
 
-<form asp-controller="GearCatalog" asp-action="Index" method="get">
-    
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
     <div>
-        <label asp-for="SearchTerm">Search</label>
-        <input asp-for="SearchTerm" placeholder="Search gear..."/>
+        <h1 class="h3 mb-1">Gear Catalog</h1>
+        <p class="text-muted mb-0">Find a tent, kayak or bike for your next trip.</p>
     </div>
-    
-    <div>
-        <label asp-for="GearType">Gear Type</label>
-        <select asp-for="GearType">
-            <option value="">All Gear</option>
-            <option value="Kayak">Kayak</option>
-            <option value="Tent">Tent</option>
-            <option value="Bike">Bike</option>
-        </select>
-    </div>
-    
-    <div>
-        <label asp-for="MinDailyRate">Minimum Daily Rate</label>
-        <input asp-for="MinDailyRate" type="number" step="0.01" min="0"/>
-    </div>
-    
-    <div>
-        <label asp-for="MaxDailyRate">Maximum Daily Rate</label>
-        <input asp-for="MaxDailyRate" type="number" step="0.01" min="0"/>
-    </div>
-    
-    <button type="submit">Search</button>
-    
-</form>
+    <span class="text-muted small">@Model.Results.Count item(s) found</span>
+</div>
 
-<hr />
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-controller="GearCatalog" asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-lg-4 col-md-12">
+                <label asp-for="SearchTerm" class="form-label">Search</label>
+                <input asp-for="SearchTerm" class="form-control" placeholder="Name or description..." />
+            </div>
+
+            <div class="col-lg-2 col-md-4">
+                <label asp-for="GearType" class="form-label">Gear type</label>
+                <select asp-for="GearType" class="form-select">
+                    <option value="">All gear</option>
+                    <option value="Kayak">Kayak</option>
+                    <option value="Tent">Tent</option>
+                    <option value="Bike">Bike</option>
+                </select>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-6">
+                <label asp-for="MinDailyRate" class="form-label">Min $/day</label>
+                <input asp-for="MinDailyRate" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-6">
+                <label asp-for="MaxDailyRate" class="form-label">Max $/day</label>
+                <input asp-for="MaxDailyRate" class="form-control" type="number" step="0.01" min="0" placeholder="Any" />
+            </div>
+
+            <div class="col-lg-2 col-md-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Search</button>
+                <a asp-controller="GearCatalog" asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
 
 @if (Model.Results.Count == 0)
 {
-    <p>No gear found matching your search criteria.</p>
+    <div class="card">
+        <div class="card-body text-center text-muted py-5">
+            No gear found matching your search. Try clearing the filters.
+        </div>
+    </div>
 }
 else
 {
-    <div class="gear-list">
-        
+    <div class="row g-4">
         @foreach (var gear in Model.Results)
         {
-            <div class="gear-item">
-                
-                <div class="gear-image">
+            string icon = gear.GearType == "Kayak" ? "🛶" : gear.GearType == "Tent" ? "⛺" : gear.GearType == "Bike" ? "🚲" : "🎒";
+            string badge = gear.Status.ToString() == "Available" ? "bg-success" : "bg-secondary";
+
+            <div class="col-sm-6 col-lg-4">
+                <div class="card tk-gear-card h-100">
+                    @* Alison: gear image, or a placeholder when there is none *@
                     @if (!string.IsNullOrWhiteSpace(gear.ImagePath))
                     {
-                        <img src="@gear.ImagePath" alt="@gear.Name" />
+                        <img src="@gear.ImagePath" alt="@gear.Name" class="tk-gear-photo" />
                     }
                     else
                     {
-                        <img src="/images/gear/no-image.png" alt="No image available" />
+                        <img src="/images/gear/no-image.png" alt="No image available" class="tk-gear-photo" />
                     }
-                </div>
-                
-                <div class="gear-details">
-                    <h3>@gear.Name</h3>
-                    <p>Type: @gear.GearType</p>
-                    <p>Daily Rate: @gear.DailyRate.ToString("C")</p>
-                    <p>Status: @gear.Status</p>
-
-                    <div class="btn-group">
-                    <a asp-controller="GearCatalog"
-                       asp-action="Details"
-                       asp-route-id="@gear.Id"
-                       class="btn btn-primary">Details</a>
-                    
-                    @if (gear.Status == TrailKit.Domain.Enums.GearStatus.Available)
-                    {
-                        <a asp-controller="Reservation"
-                           asp-action="Reserve"
-                           asp-route-gearId="@gear.Id"
-                           class="btn btn-success">Reserve</a>
-                    }
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="tk-gear-type">@icon @gear.GearType</span>
+                            <span class="badge @badge">@gear.Status</span>
+                        </div>
+                        <h2 class="h5 mb-2">@gear.Name</h2>
+                        <p class="text-muted small flex-grow-1">@gear.Description</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span class="tk-price">@gear.DailyRate.ToString("C") <small>/ day</small></span>
+                            <div class="d-flex gap-2">
+                                <a asp-controller="GearCatalog" asp-action="Details" asp-route-id="@gear.Id"
+                                   class="btn btn-outline-primary btn-sm">Details</a>
+                                @* Alison: Reserve goes straight to Layan's Reserve page with this gear picked *@
+                                @if (gear.Status == TrailKit.Domain.Enums.GearStatus.Available)
+                                {
+                                    <a asp-controller="Reservation" asp-action="Reserve" asp-route-gearId="@gear.Id"
+                                       class="btn btn-primary btn-sm">Reserve</a>
+                                }
+                            </div>
+                        </div>
                     </div>
                 </div>
-
             </div>
         }
     </div>

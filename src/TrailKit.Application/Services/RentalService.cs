@@ -78,6 +78,10 @@ public class RentalService : IRentalService
     /// <summary>Maintenance alert rules.</summary>
     private readonly MaintenanceMonitor _monitor;
 
+    // Layan: UC7 loyalty points, spent at pickup and earned at return
+    /// <summary>Loyalty points for the customer (Layan, UC7).</summary>
+    private readonly ILoyaltyService? _loyalty;
+
     /// <summary>Creates the service.</summary>
     /// <param name="rentals">Rental and deposit data access.</param>
     /// <param name="gear">Gear data access.</param>
@@ -86,9 +90,10 @@ public class RentalService : IRentalService
     /// <param name="customerService">Customer charges and standing.</param>
     /// <param name="calculator">Late and cleaning fee rules.</param>
     /// <param name="monitor">Maintenance alert rules.</param>
+    /// <param name="loyalty">Layan: UC7 loyalty points. Optional so the existing tests still work.</param>
     public RentalService(IRentalRepository rentals, IGearRepository gear, IReservationRepository reservations,
         ICustomerRepository customers, ICustomerService customerService,
-        RentalChargeCalculator calculator, MaintenanceMonitor monitor)
+        RentalChargeCalculator calculator, MaintenanceMonitor monitor, ILoyaltyService? loyalty = null)
     {
         _rentals = rentals;
         _gear = gear;
@@ -97,6 +102,7 @@ public class RentalService : IRentalService
         _customerService = customerService;
         _calculator = calculator;
         _monitor = monitor;
+        _loyalty = loyalty;   // Layan: UC7
     }
 
     /// <inheritdoc />
@@ -208,6 +214,12 @@ public class RentalService : IRentalService
         // ...then save the rental, deposit, reservation and gear together in one transaction.
         await _rentals.AddWithDepositAsync(rental, deposit);
 
+        // Layan: UC7 spend the points the customer held for this reservation
+        if (_loyalty != null && reservation.PointsUsed > 0)
+        {
+            _loyalty.RedeemPoints(reservation.CustomerId, reservation.PointsUsed);
+        }
+
         return ServiceResult<int>.Ok(rental.Id);
     }
 
@@ -316,6 +328,17 @@ public class RentalService : IRentalService
 
         // Rental, deposit and gear are tracked by the same context, so this one save writes all three.
         await _rentals.SaveChangesAsync();
+
+        // Layan: UC7 earn points on the rental fees the customer paid, only if returned on time
+        if (_loyalty != null && rental.ReservationId != null)
+        {
+            Reservation? booked = _reservations.GetReservation(rental.ReservationId.Value);
+            if (booked != null)
+            {
+                decimal fees = booked.RentalPrice - booked.DiscountAmount;
+                _loyalty.EarnPoints(rental.CustomerId, fees, result.LateDays == 0);
+            }
+        }
 
         // 4. Post what the deposit did not cover, then re-check standing.
         //    Utsah's AddChargeAsync re-checks standing itself; a late return can suspend an account even when nothing is owed.
