@@ -74,7 +74,7 @@ else
                        asp-route-id="@gear.Id"
                        class="btn btn-primary">Details</a>
                     
-                    @if (gear.Status != TrailKit.Domain.Enums.GearStatus.Retired)
+                    @if (gear.Status == TrailKit.Domain.Enums.GearStatus.Available)
                     {
                         <a asp-controller="Reservation"
                            asp-action="Reserve"
