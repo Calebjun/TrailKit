@@ -70,6 +70,7 @@ builder.Services.AddScoped<MaintenanceMonitor>();
 builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
 builder.Services.AddScoped<RentalChargeCalculator>();
 builder.Services.AddScoped<IRentalService, RentalService>();
+builder.Services.AddScoped<DemoDataSeeder>();
 
 // ---- Cookie login ----
 builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
@@ -88,6 +89,15 @@ using (var scope = app.Services.CreateScope())
 
     var accounts = scope.ServiceProvider.GetRequiredService<IAccountService>();
     await accounts.EnsureDefaultManagerAsync("manager@trailkit.com", "Manager123");
+
+    await accounts.EnsureDefaultManagerAsync("manager@trailkit.com", "Manager123");
+
+    // Demo data for development: same gear, accounts and reservations on every computer.
+    if (app.Environment.IsDevelopment())
+    {
+        var seeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
+        await seeder.SeedAsync();
+    }
 }
 
 // Configure the HTTP request pipeline.

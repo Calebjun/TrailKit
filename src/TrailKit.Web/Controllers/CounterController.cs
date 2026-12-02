@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using TrailKit.Application.Dtos;
 using TrailKit.Application.Services;
 using TrailKit.Web.Models.ViewModels;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 
 namespace TrailKit.Web.Controllers;
 
@@ -19,11 +21,16 @@ public class CounterController : Controller
     /// <summary>UC3 business logic.</summary>
     private readonly IRentalService _rentalService;
 
+    /// <summary>Tells the controller whether the app is running in Development or Production.</summary>
+    private readonly IWebHostEnvironment _environment;
+
     /// <summary>Creates the controller.</summary>
     /// <param name="rentalService">UC3 business logic, injected by Program.cs.</param>
-    public CounterController(IRentalService rentalService)
+    /// <param name="environment">The hosting environment, supplied by ASP.NET Core.</param>
+    public CounterController(IRentalService rentalService, IWebHostEnvironment environment)
     {
         _rentalService = rentalService;
+        _environment = environment;
     }
 
     /// <summary>
@@ -111,6 +118,14 @@ public class CounterController : Controller
 
         // Display-only fields are not posted back, so fill them in again in case the form is shown again.
         FillRentalDetails(model, rental.Value!);
+
+
+        // A real return cannot happen in the future. While developing and testing, future dates are allowed
+        // so staff can record a late return without waiting days for the due date to pass.
+        if (!_environment.IsDevelopment() && model.ReturnedOn > DateTime.Now.AddMinutes(5))
+        {
+            ModelState.AddModelError(nameof(model.ReturnedOn), "The return date cannot be in the future.");
+        }
 
         if (!ModelState.IsValid)
         {
