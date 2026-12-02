@@ -24,11 +24,15 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                        @* Layan: customers see My Account first, before Browse Gear *@
+                        @if (User.IsInRole("Customer"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Customers" asp-action="MyAccount">My Account</a></li>
+                        }
                         <li class="nav-item"><a class="nav-link" asp-controller="GearCatalog" asp-action="Index">Browse Gear</a></li>
                         @* Alison / Layan / Caleb: add your menu links inside the role blocks below. *@
                         @if (User.IsInRole("Customer"))
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Customers" asp-action="MyAccount">My Account</a></li>
                             @* Layan: UC1 Reserve Gear link *@
                             <li class="nav-item"><a class="nav-link" asp-controller="Reservation" asp-action="Reserve">Reserve Gear</a></li>
                             @* Layan: UC1 Gear Calendar link *@
