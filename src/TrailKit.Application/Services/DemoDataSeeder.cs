@@ -72,6 +72,7 @@ public class DemoDataSeeder
 
         foreach (Gear item in new Gear[] { domeTent, cabinTent, sitOnTop, touring, trailBike, kidsBike })
         {
+            item.UpdateImagePath(ImageFor(item));
             item.RecalculateDailyRate(calculator);
             await _gear.AddGearAsync(item);
         }
@@ -151,6 +152,14 @@ public class DemoDataSeeder
             ReturnDate = DateTime.Today.AddDays(days)
         });
     }
+
+    /// <summary>
+    /// Picks the picture in wwwroot/images/gear for a gear item's type.
+    /// </summary>
+    /// <param name="gear">The gear item.</param>
+    /// <returns>The image's web path, the same form GearImageStorage saves.</returns>
+    private static string ImageFor(Gear gear) => $"/images/gear/{gear.SerialNumber.ToLowerInvariant()}.jpg";
+    
 
     /// <summary>
     /// Adds uses to a gear item, as if it had been rented that many times.
